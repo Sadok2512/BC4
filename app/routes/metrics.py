@@ -377,22 +377,9 @@ def _compact_catalog_response(payload: dict) -> dict:
     }
 
 
-@router.get('/projects/{project_id}/metrics', response_model=MetricCatalogResponse)
-def catalog(
-    project_id: str,
-    capture_id: list[str] = Query(default=[]),
-    compact: bool = False,
-    db: Session=Depends(get_db),
-):
-    """0.80.0 (Phase 3a) — contrat Phase 3a :
-    si `catalog_release.is_current` est posé → chemin **v4** (lit
-    `catalog_<v>.json`, servit 5115 feuilles affichées, enveloppe
-    `catalog_release` + `decoder_version` + `reason='from_catalog_release'`).
-    Sinon → fallback legacy BC2 (`catalog_v3`+`catalogue_v6`) avec
-    `reason='fallback_legacy_no_catalog_release'`, enveloppe `catalog_release`
-    forcée à `None` — jamais de default silencieux."""
+def _catalog_payload(db: Session, project_id: str, capture_ids: tuple[str, ...]) -> dict:
+    """Catalog envelope of a project (cached); shared by /metrics and /metrics/registry."""
     project(db,project_id)
-    capture_ids = tuple(sorted(set(capture_id)))
     if capture_ids:
         known = set(db.execute(text("""
           SELECT capture_id FROM nmf_capture
@@ -419,8 +406,7 @@ def catalog(
       WHERE project_id=:pid AND scope_key=:scope AND decode_stamp=:stamp"""),
       {'pid':project_id,'scope':scope_key,'stamp':cache_stamp}).scalar_one_or_none()
     if cached is not None:
-        result=_with_analytics_tabs(cached)
-        return ORJSONResponse(_compact_catalog_response(result)) if compact else result
+        return _with_analytics_tabs(cached)
     if cur:
         from app.kpi.metrics_catalog_v4 import build_catalog_v4
         payload = build_catalog_v4(db, project_id, cur, capture_ids=capture_ids)
@@ -439,8 +425,75 @@ def catalog(
       decode_stamp=excluded.decode_stamp,payload=excluded.payload,updated_at=now()"""),
       {'pid':project_id,'scope':scope_key,'stamp':cache_stamp,'payload':json.dumps(payload)})
     db.commit()
-    result=_with_analytics_tabs(payload)
+    return _with_analytics_tabs(payload)
+
+
+@router.get('/projects/{project_id}/metrics', response_model=MetricCatalogResponse)
+def catalog(
+    project_id: str,
+    capture_id: list[str] = Query(default=[]),
+    compact: bool = False,
+    db: Session=Depends(get_db),
+):
+    """0.80.0 (Phase 3a) — contrat Phase 3a :
+    si `catalog_release.is_current` est posé → chemin **v4** (lit
+    `catalog_<v>.json`, servit 5115 feuilles affichées, enveloppe
+    `catalog_release` + `decoder_version` + `reason='from_catalog_release'`).
+    Sinon → fallback legacy BC2 (`catalog_v3`+`catalogue_v6`) avec
+    `reason='fallback_legacy_no_catalog_release'`, enveloppe `catalog_release`
+    forcée à `None` — jamais de default silencieux."""
+    capture_ids = tuple(sorted(set(capture_id)))
+    result=_catalog_payload(db, project_id, capture_ids)
     return ORJSONResponse(_compact_catalog_response(result)) if compact else result
+
+
+@router.get('/projects/{project_id}/metrics/registry')
+def registry_tree(
+    project_id: str,
+    capture_id: list[str] = Query(default=[]),
+    db: Session = Depends(get_db),
+):
+    """0.136.0 — Metrics tree built from the Vega registry RB.
+
+    Rows = registry entries and their children (carrier / Rx / neighbour /
+    total lines), each resolved onto existing catalog leaves (`node_ids`,
+    `metric_ids`) with the project's `n`.  A row without data carries
+    `n=null` and a `reason` — never 0.  Event rows count records of their
+    NMF family in `stg_event_raw` (project and capture scoped)."""
+    from app.kpi import registry_rb
+
+    reg = registry_rb.load_registry()
+    violations = registry_rb.validate_registry(reg)
+    if violations:
+        raise HTTPException(500, {'reason': 'registry_invalid', 'violations': violations[:20]})
+    capture_ids = tuple(sorted(set(capture_id)))
+    payload = _catalog_payload(db, project_id, capture_ids)
+    counts_sql = """
+      SELECT event_code, system, count(*) FROM stg_event_raw
+      WHERE project_id=:pid {scope} GROUP BY event_code, system"""
+    params: dict = {'pid': project_id}
+    scope = ''
+    if capture_ids:
+        scope = 'AND capture_id = ANY(:capture_ids)'
+        params['capture_ids'] = list(capture_ids)
+    system_no = {'LTE': 7, 'NR': 9}
+    event_counts: dict[tuple[str, int | None], int] = {}
+    for code, system, n in db.execute(text(counts_sql.format(scope=scope)), params):
+        key = (code, system_no.get(system))
+        event_counts[key] = event_counts.get(key, 0) + int(n)
+    log_names = list(db.execute(text(
+        "SELECT filename FROM nmf_file WHERE project_id=:pid ORDER BY uploaded_at, id"),
+        {'pid': project_id}).scalars())
+    built = registry_rb.build_rows(reg, payload.get('nodes') or [], event_counts)
+    return ORJSONResponse({
+        'registry_version': reg['meta'].get('version'),
+        'catalog_version': (payload.get('catalog_release') or {}).get('version'),
+        'missing_value_rule': reg['meta'].get('missing_value_rule'),
+        'log_names': log_names,
+        'roots': registry_rb.ROOT_ORDER,
+        'rows': built['rows'],
+        'unresolved_src': built['unresolved_src'],
+    })
 
 @router.get('/projects/{project_id}/metrics/catalog-csv')
 def catalog_csv(project_id: str, db: Session = Depends(get_db)):

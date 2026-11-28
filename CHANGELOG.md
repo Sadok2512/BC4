@@ -1,3 +1,18 @@
+## 0.136.0 (minor) — BC4 2026-11-28 — Arbre Métriques depuis le registre Vega RB (Agent BC1)
+
+- Registre `app/kpi/registry/vega_registry_RB.json` (RB.1, 827 entrées) =
+  RB du 27/11 + lot 3 (`selector.role_values` LTE 0/10/11/12 → PCell/SCell1-3,
+  NR 199 → PCell, établis par contenu) + lot 4 (GPS → Location, HOS →
+  `EVT_LTE_Handover_Success`, SCELLMOD → `EVT_NR_SCell_Modification`) ;
+  `LTE_HO_Success_Rate` passe de blocked à computable. Patch rejouable :
+  `scripts/registry/rb_patch_lot3_lot4.py`.
+- `GET /projects/{pid}/metrics/registry` : lignes racine → dossier → paramètre
+  → enfants, résolues sur les feuilles catalogue existantes ; sans donnée =
+  `n=null` + raison, jamais 0. `/metrics` inchangé (corps extrait en
+  `_catalog_payload`).
+- Garde manuel `python3 -I scripts/guards/G_registry_rb.py` ; tests
+  `tests/test_registry_rb.py` (10). Décodeur inchangé (1.12.0).
+
 ## 0.135.2 (patch) — BC4 2026-11-28 — Réconciliation accès invité déjà déployé (Agent BC1)
 
 - Commite la route `POST /auth/guest` et les réglages `BC4_GUEST_ACCESS` /
