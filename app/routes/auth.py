@@ -24,6 +24,20 @@ def _public(u: AppUser) -> PublicUser:
     )
 
 
+def _session(u: AppUser) -> LoginResponse:
+    token, exp = create_token(
+        user_id=u.id,
+        role=u.role,
+        ttl_min=settings.jwt_ttl_min,
+        secret=settings.jwt_secret,
+    )
+    return LoginResponse(
+        token=token,
+        expires_at=exp.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        user=_public(u),
+    )
+
+
 @router.post("/login", response_model=LoginResponse)
 def login(body: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     """401 franc, pas de distinction email inconnu / mauvais mot de passe.
@@ -40,17 +54,27 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
         raise HTTPException(
             401, {"code": "INVALID_CREDENTIALS", "message": "Identifiants invalides"}
         )
-    token, exp = create_token(
-        user_id=user.id,
-        role=user.role,
-        ttl_min=settings.jwt_ttl_min,
-        secret=settings.jwt_secret,
-    )
-    return LoginResponse(
-        token=token,
-        expires_at=exp.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-        user=_public(user),
-    )
+    return _session(user)
+
+
+@router.post("/guest", response_model=LoginResponse)
+def guest(db: Session = Depends(get_db)) -> LoginResponse:
+    """Émet une session pour l'identité invitée configurée.
+
+    Le mot de passe n'est ni envoyé au navigateur ni contourné sur les routes
+    protégées : ce point d'entrée est le seul accès anonyme et retourne un JWT
+    normal. Le gate est fermé par défaut.
+    """
+    if not settings.guest_access:
+        raise HTTPException(404, {"code": "NOT_FOUND", "message": "Accès indisponible"})
+    email = (settings.guest_email or settings.admin_email or "").strip().lower()
+    user = db.query(AppUser).filter(AppUser.email == email).one_or_none() if email else None
+    if not user or not user.active or user.must_change_password:
+        raise HTTPException(
+            503,
+            {"code": "GUEST_UNAVAILABLE", "message": "Compte d'accès direct indisponible"},
+        )
+    return _session(user)
 
 
 @router.post("/change-password", response_model=LoginResponse)
@@ -74,17 +98,7 @@ def change_password(
     current.password_changed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(current)
-    token, exp = create_token(
-        user_id=current.id,
-        role=current.role,
-        ttl_min=settings.jwt_ttl_min,
-        secret=settings.jwt_secret,
-    )
-    return LoginResponse(
-        token=token,
-        expires_at=exp.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-        user=_public(current),
-    )
+    return _session(current)
 
 
 @router.post("/logout", status_code=204)

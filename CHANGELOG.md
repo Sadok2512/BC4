@@ -1,3 +1,11 @@
+## 0.135.2 (patch) — BC4 2026-11-28 — Réconciliation accès invité déjà déployé (Agent BC1)
+
+- Commite la route `POST /auth/guest` et les réglages `BC4_GUEST_ACCESS` /
+  `BC4_GUEST_EMAIL` (fermés par défaut) présents dans l'image
+  `bc4-api:0.135.1-tti-table` du 2026-11-27 mais absents de tout commit.
+- Aucun changement fonctionnel par rapport à la prod : le code est celui de
+  l'image ; tests `tests/test_g8_auth.py -k guest` 2 passed.
+
 ## 0.135.1 — Table TTI avec filtre LTE — 2026-11-17 (BC4)
 
 - Marque le contrat `TTI_NSPLUS` courant comme intrinsèquement LTE afin que

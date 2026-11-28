@@ -70,6 +70,52 @@ def test_login_unknown_email_401_same_shape(client_noauth):
     assert r.json()["detail"]["code"] == "INVALID_CREDENTIALS"
 
 
+def test_guest_access_is_closed_by_default(monkeypatch):
+    from app.routes import auth
+    from fastapi import HTTPException
+
+    monkeypatch.setattr(auth.settings, "guest_access", False)
+    with pytest.raises(HTTPException) as exc:
+        auth.guest(db=None)  # type: ignore[arg-type]
+    assert exc.value.status_code == 404
+
+
+def test_guest_access_issues_normal_admin_session(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from app.routes import auth
+
+    email = "guest-test@bc4.local"
+    monkeypatch.setattr(auth.settings, "guest_access", True)
+    monkeypatch.setattr(auth.settings, "guest_email", email)
+    user = SimpleNamespace(
+        id="guest-test-user",
+        email=email.lower(),
+        role="admin",
+        active=True,
+        created_at=datetime.now(timezone.utc),
+        must_change_password=False,
+    )
+
+    class FakeQuery:
+        def filter(self, *_args):
+            return self
+
+        def one_or_none(self):
+            return user
+
+    class FakeDb:
+        def query(self, *_args):
+            return FakeQuery()
+
+    body = auth.guest(db=FakeDb())  # type: ignore[arg-type]
+    assert body.token_type == "Bearer"
+    assert body.user.email == email.lower()
+    assert body.user.role == "admin"
+    assert "password_hash" not in body.model_dump_json().lower()
+
+
 def test_protected_without_bearer_401(client_noauth):
     r = client_noauth.get("/projects")
     assert r.status_code == 401

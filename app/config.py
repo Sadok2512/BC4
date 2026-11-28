@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     demo_email: str | None = Field(default=None, alias="BC4_DEMO_EMAIL")
     demo_password: str | None = Field(default=None, alias="BC4_DEMO_PASSWORD")
     demo_role: str = Field(default="ingenieur", alias="BC4_DEMO_ROLE")
+    # Accès sans saisie d'identifiants. Désactivé par défaut et activé
+    # explicitement au déploiement ; l'identité reste un vrai compte DB et
+    # l'API continue de vérifier un JWT sur toutes les routes protégées.
+    guest_access: bool = Field(default=False, alias="BC4_GUEST_ACCESS")
+    guest_email: str | None = Field(default=None, alias="BC4_GUEST_EMAIL")
     # 0.89.4 — gate démo seed. Défaut 0 (= aucun projet démo ni
     # measurement_points/rrc_observations ni table users dépréciée).
     # Mettre `BC4_SEED_DEMO=1` dans .env pour une installation de
