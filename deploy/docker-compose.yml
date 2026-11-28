@@ -52,7 +52,7 @@ services:
       start_period: 20s
 
   api:
-    image: bc4-api:0.134.6-security
+    image: bc4-api:0.136.2-dba6534
     build: ./bc4-back
     restart: unless-stopped
     environment:
@@ -68,6 +68,10 @@ services:
       # Seed admin idempotent (B2) — crie si absent, pas d'invention.
       BC4_ADMIN_EMAIL: ${BC4_ADMIN_EMAIL:-admin@bc4.local}
       BC4_ADMIN_PASSWORD: ${BC4_ADMIN_PASSWORD:-}
+      # Accès direct demandé pour cette console privée : /auth/guest émet un
+      # JWT normal pour BC4_GUEST_EMAIL, ou l'admin seedé si non renseigné.
+      BC4_GUEST_ACCESS: ${BC4_GUEST_ACCESS:-true}
+      BC4_GUEST_EMAIL: ${BC4_GUEST_EMAIL:-}
       # Compte démo optionnel (P1-1). Vide par défaut → pas de seed.
       BC4_DEMO_EMAIL: ${BC4_DEMO_EMAIL:-}
       BC4_DEMO_PASSWORD: ${BC4_DEMO_PASSWORD:-}
@@ -130,7 +134,7 @@ services:
       retries: 20
 
   import-worker:
-    image: bc4-api:0.134.6-security
+    image: bc4-api:0.135.1-tti-table
     command: python -m app.services.import_worker
     restart: unless-stopped
     environment:
@@ -168,7 +172,7 @@ services:
     # (serveur-à-serveur, pas de CORS). Pour builder : depuis
     # franco-focus-forge/ `docker build -f Dockerfile.v2 -t bc4-front-v2:<ver>
     # --build-arg VCS_REF=<sha> --build-arg APP_VERSION=<ver> .`
-    image: bc4-front-v2:1.148.4-25c0582
+    image: bc4-front-v2:1.151.0-3041bba
     restart: unless-stopped
     # Host port 5174 → container 5173. Port historique du handover
     # Codex67 ; ne pas changer sans prévenir.
