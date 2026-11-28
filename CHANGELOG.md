@@ -1,3 +1,14 @@
+## 0.136.2 (patch) — BC4 2026-11-28 — Registre RB : rôle porteuse par raw_cell_type sur les nœuds live (Agent BC1)
+
+- Les nœuds live du catalogue n'ont pas `field_system` mais `cell_system` et
+  `raw_cell_type` : `NR_RSRP_PCell` se résolvait sur `cellmeas_rsrp@0` (LTE).
+  La RAT vient désormais de `cell_system`/`technology`, et le rôle porteuse
+  de `raw_cell_type` + `selector.role_values` (lot 3) ; valeur raw non listée
+  = pas de porteuse.
+- Feuille résolue à n=0 alors que sa famille a des records (GPS) : la raison
+  le dit (« présent dans le log (N records) mais non projeté ») au lieu de
+  « aucune observation ». Tests : 12 passed.
+
 ## 0.136.1 (patch) — BC4 2026-11-28 — /health annonce la version du commit (Agent BC1)
 
 - `app/main.py` portait encore `version="0.135.1"` : l'image 0.136.0

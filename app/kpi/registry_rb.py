@@ -93,6 +93,12 @@ def validate_registry(reg: dict[str, Any]) -> list[str]:
 def _tech_ok(node: dict, tech: str | None) -> bool:
     if tech not in _TECH_SYSTEM:
         return True
+    # Live catalog nodes carry cell_system / technology; the static release
+    # file carries field_system / label_system. Both are the catalog's own
+    # documented RAT, used as-is.
+    for key in ("cell_system", "technology"):
+        if node.get(key) in _TECH_SYSTEM:
+            return node[key] == tech
     sysno = node.get("field_system") or node.get("label_system")
     if sysno is not None:
         return sysno == _TECH_SYSTEM[tech]
@@ -101,10 +107,20 @@ def _tech_ok(node: dict, tech: str | None) -> bool:
     return not re.search(rf"\(bloc {other}\b(?! and)", label)
 
 
-def _carrier_of(node: dict) -> str | None:
-    """Carrier documented by the catalog cell_label (PCell, SCellN) or None."""
+def _carrier_of(node: dict, role_values: dict | None = None) -> str | None:
+    """Carrier of a catalog leaf.
+
+    When the leaf exposes the raw Cell type and the registry entry has
+    content-established `role_values` (lot 3), the role comes from that table
+    only; an unlisted raw value is NOT a carrier (neighbour or unidentified).
+    Otherwise the catalog cell_label (PCell, SCell N) documents it."""
+    raw = node.get("raw_cell_type")
+    if raw is None:
+        raw = _raw_cell(node)
+    if isinstance(role_values, dict) and raw is not None:
+        return role_values.get(str(raw))
     lab = node.get("cell_label") or ""
-    if re.match(r"^(Serving cell|PCell|SCG PSCell)\b", lab):
+    if re.match(r"^(Serving cell|PCell|SCG PSCell|PSCell)\b", lab):
         return "PCell"
     m = re.match(r"^SCell (\d)\b", lab)
     if m:
@@ -186,12 +202,13 @@ def build_rows(reg: dict, nodes: list[dict], event_counts: dict[tuple[str, int |
                 unresolved_src[s] += 1
                 continue
             any_leaf = True
+            rv = (entry.get("selector") or {}).get("role_values")
             if role in (None, "Total"):
                 # Non-carrier entry: only leaves without carrier, else PCell.
-                plain = [n for n in cands if _carrier_of(n) is None]
-                cands = plain or [n for n in cands if _carrier_of(n) == "PCell"]
+                plain = [n for n in cands if _carrier_of(n) is None and n.get("raw_cell_type") is None]
+                cands = plain or [n for n in cands if _carrier_of(n, rv) == "PCell"]
             else:
-                cands = [n for n in cands if _carrier_of(n) == role]
+                cands = [n for n in cands if _carrier_of(n, rv) == role]
             for n in cands:
                 found[n["node_id"]] = n
         if found:
@@ -231,7 +248,10 @@ def build_rows(reg: dict, nodes: list[dict], event_counts: dict[tuple[str, int |
             node_list, reason = resolve(entry, role)
         n = sum(int(x.get("n") or 0) for x in node_list) if node_list else 0
         if node_list and n == 0:
-            reason = "no observation in this log"
+            fams = {x.get("event") for x in node_list}
+            recs = sum(v for (f, _s), v in event_counts.items() if f in fams)
+            reason = (f"{'/'.join(sorted(f for f in fams if f))} present in the log ({recs} records) "
+                      "but this field is not projected by the metrics catalog") if recs else "no observation in this log"
         if not n and entry.get("validation_status") == "not_written":
             reason = "not written by Vega Mobile"
         row = _row(entry, name, parent, role)

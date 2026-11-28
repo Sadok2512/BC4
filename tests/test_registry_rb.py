@@ -89,3 +89,32 @@ def test_gps_rows_resolve():
     rows = _rows({"gps_lat": 1496, "gps_lon": 1496})
     assert rows["LOC_Latitude"]["metric_ids"] == ["gps_lat"]
     assert rows["LOC_Latitude"]["n"] == 1496
+
+
+def _live(metric_id, event, label, system, raw, n, cell_label):
+    return {"node_id": "lf_" + metric_id, "metric_id": metric_id, "event": event, "label": label,
+            "cell_system": system, "technology": system, "raw_cell_type": raw, "cell_label": cell_label,
+            "n": n, "selectable": True, "selection": metric_id}
+
+
+def test_live_nodes_resolve_by_raw_cell_type_and_role_values():
+    nodes = [
+        _live("cellmeas_rsrp@0", "CELLMEAS", "RSRP (LTE) @ Serving", "LTE", 0, 5334, "PCell"),
+        _live("cellmeas_rsrp@1", "CELLMEAS", "RSRP (LTE) @ Listed LTE neighbour", "LTE", 1, 105, "Listed LTE neighbour"),
+        _live("cell_rsrp@lte-type-10", "CELLMEAS", "RSRP (LTE) @ SCell 1", "LTE", 10, 1564, "SCell 1"),
+        _live("cell_rsrp@nr-type-0", "CELLMEAS", "RSRP (NR) @ PCell", "NR", 0, 3, "PCell"),
+        _live("cellmeas_rsrp_f12@199", "CELLMEAS", "RSRP (NR) @ SCG PSCell", "NR", 199, 3063, "PSCell"),
+    ]
+    rows = {r["name"]: r for r in R.build_rows(R.load_registry(), nodes, {})["rows"]}
+    assert rows["LTE_RSRP_PCell"]["metric_ids"] == ["cellmeas_rsrp@0"]
+    assert rows["LTE_RSRP_SCell1"]["metric_ids"] == ["cell_rsrp@lte-type-10"]
+    # NR PCell = raw 199 only (lot 3); raw 0 is not a listed NR role value.
+    assert rows["NR_RSRP_PCell"]["metric_ids"] == ["cellmeas_rsrp_f12@199"]
+
+
+def test_unprojected_field_says_so_when_family_has_records():
+    nodes = [{"node_id": "lf_gps_lat", "metric_id": "gps_lat", "event": "GPS", "label": "Lat.",
+              "technology": "IP / Services", "n": 0, "selectable": False}]
+    rows = {r["name"]: r for r in R.build_rows(R.load_registry(), nodes, {("GPS", None): 1496})["rows"]}
+    assert rows["LOC_Latitude"]["n"] is None
+    assert "GPS present in the log (1496 records)" in rows["LOC_Latitude"]["reason"]
