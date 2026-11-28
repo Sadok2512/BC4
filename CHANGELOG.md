@@ -1,3 +1,8 @@
+## 0.136.1 (patch) — BC4 2026-11-28 — /health annonce la version du commit (Agent BC1)
+
+- `app/main.py` portait encore `version="0.135.1"` : l'image 0.136.0
+  (`c76295c`) répondait 0.135.1 sur `/health`. Aligné sur `pyproject.toml`.
+
 ## 0.136.0 (minor) — BC4 2026-11-28 — Arbre Métriques depuis le registre Vega RB (Agent BC1)
 
 - Registre `app/kpi/registry/vega_registry_RB.json` (RB.1, 827 entrées) =
