@@ -22,7 +22,34 @@ def _latest_fragment(metric: dict, index: int, allowed: bool) -> tuple[str, dict
     allowed_sql = " AND q.seq=ANY(:allowed_seqs)" if allowed else ""
     spec = metric.get("cell_type_filter")
 
-    if spec and metric["event"] == "CELLMEAS":
+    if (spec and metric["event"] == "CELLMEAS"
+            and metric.get("marker_series")
+            and metric["source_column"] in {"cell_ch", "cell_pci"}):
+        column = metric["source_column"]
+        params.update({
+            f"{prefix}_system": spec["system"],
+            f"{prefix}_raw": spec["raw_cell_type"],
+        })
+        physical = ""
+        if metric.get("cell_pci") is not None:
+            params[f"{prefix}_pci"] = metric["cell_pci"]
+            physical += f" AND g.cell_pci=:{prefix}_pci"
+        if metric.get("cell_arfcn") is not None:
+            params[f"{prefix}_arfcn"] = metric["cell_arfcn"]
+            physical += f" AND g.cell_ch=:{prefix}_arfcn"
+        inner = f"""
+          SELECT g.seq,FLOOR(MIN(l.t_rel_s))::int AS second
+          FROM nmf_event_light_group g
+          JOIN nmf_event_light l
+            ON l.project_id=g.project_id AND l.capture_id=g.capture_id
+           AND l.seq=g.seq AND l.event_code='CELLMEAS'
+          WHERE g.project_id=:pid AND g.capture_id=:cap
+            AND g.group_name='cells' AND g.cell_type=:{prefix}_raw
+            AND l.system=:{prefix}_system AND g.{column} IS NOT NULL
+            AND g.seq<=:at_seq{physical}
+          GROUP BY g.seq ORDER BY g.seq DESC LIMIT 1
+        """
+    elif spec and metric["event"] == "CELLMEAS":
         bounds = cell_index_bounds(spec["system"], spec["raw_cell_type"])
         if bounds is None:
             raise HTTPException(422, {"reason": "cell_type_not_supported_in_enum"})
