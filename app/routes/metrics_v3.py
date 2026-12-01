@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter,Depends,HTTPException,Query,Response
 from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import get_current_user
@@ -68,6 +69,15 @@ class MetricMapResponse(BaseModel):
     nmf_start_at:str|None=None;capture_date:str|None=None
     utc_offset_min:int|None=None
     total_points:int;map_points:list[MetricMapPoint]
+
+class LatestMetricItem(BaseModel):
+    code:str
+    column:Column
+    row:TableRow|None
+
+class LatestMetricsResponse(BaseModel):
+    at_seq:int
+    items:list[LatestMetricItem]
 
 
 def _intrinsic_metric_rat(metric: dict) -> str | None:
@@ -235,3 +245,44 @@ def analysis(project_id:str,response:Response,capture_id:str,codes:str,cell:str=
     )
     response.headers['Server-Timing']=f'total;dur={(time.perf_counter()-started)*1000:.3f}'
     return payload
+
+
+@router.get('/projects/{project_id}/metrics/latest',response_model=LatestMetricsResponse)
+def latest_metrics(project_id:str,response:Response,capture_id:str,codes:str,
+                   at_seq:int|None=Query(None,ge=0),cell:str='all',attr:str|None=None,
+                   cell_pci:int|None=Query(None,ge=0),
+                   cell_arfcn:int|None=Query(None,ge=0),
+                   f:dict=Depends(filters),db:Session=Depends(get_db)):
+    """Return the last real table row at or before one capture sequence."""
+    from app.kpi.metrics_latest import latest_metric_seconds
+
+    started=time.perf_counter()
+    project(db,project_id)
+    tokens=list(dict.fromkeys(codes.split(',')))
+    if len(tokens)>64:raise HTTPException(422,'too_many_metrics')
+    selected=[parse_selection(code,definitions(),cell,attr) for code in tokens]
+    selected,latest_filters=_apply_intrinsic_rat(selected,f)
+    dataset=Dataset(db,project_id,capture_id,latest_filters,lean_table=True)
+    effective_at_seq=at_seq
+    if effective_at_seq is None:
+        last=db.execute(text("""
+            SELECT seq FROM nmf_event_light
+            WHERE project_id=:pid AND capture_id=:cap
+            ORDER BY seq DESC LIMIT 1
+        """),{'pid':project_id,'cap':capture_id}).scalar_one_or_none()
+        if last is None:raise HTTPException(404,'capture_has_no_rows')
+        effective_at_seq=int(last)
+    latest_seconds=latest_metric_seconds(dataset,selected,effective_at_seq)
+    table=dataset.response(
+        selected,group_by='none',page=1,page_size=max(25,len(selected)),
+        table_only=True,cell_pci=cell_pci,cell_arfcn=cell_arfcn,
+        wanted_seconds_by_selection=latest_seconds,
+    )
+    columns={column['code']:column for column in table['columns']}
+    items=[]
+    for metric in selected:
+        code=metric['selection']
+        row=next((item for item in table['rows'] if item['values'].get(code) is not None),None)
+        items.append({'code':code,'column':columns[code],'row':row})
+    response.headers['Server-Timing']=f'total;dur={(time.perf_counter()-started)*1000:.3f}'
+    return {'at_seq':effective_at_seq,'items':items}

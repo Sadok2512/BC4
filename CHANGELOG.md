@@ -1,3 +1,14 @@
+## 0.137.0 (minor) — BC4 2026-12-01 — Derniers échantillons groupés et index radio complets
+
+- `GET /api/projects/{project_id}/metrics/latest` renvoie, pour au plus 64
+  métriques, leur dernière ligne réelle à une séquence donnée. La recherche
+  est bornée en SQL par métrique (`LATERAL`, ordre décroissant, limite 1) et
+  conserve exactement le descripteur et la ligne de la table Metrics v3.
+- Deux index `cell_ref` non partiels couvrent les identités LTE et NR du
+  résolveur, y compris les références sans géométrie. Les index géographiques
+  partiels de la carte restent inchangés et aucun filtre géométrique n'est
+  ajouté au résolveur.
+
 ## 0.136.6 (patch) — BC4 2026-12-01 — Enrichissement cell_ref borné et mémorisé
 
 - L'enrichissement des pages Metrics v3 ne relit plus toutes les CHI depuis

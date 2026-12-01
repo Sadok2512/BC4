@@ -1128,7 +1128,7 @@ class Dataset:
 
     def response(self,selections,limit=5000,group_by='operator',x=None,include_map=False,
                  page=1,page_size=1000,table_only=False,cell_pci=None,cell_arfcn=None,
-                 series_only=False):
+                 series_only=False,wanted_seconds_by_selection=None):
         from app.routes.metrics import sample
         from app.routes.tasks import evidence
         defs=definitions() if x else None
@@ -1143,8 +1143,20 @@ class Dataset:
         )
         table_page=(self._table_page_seconds(
             selections,page,page_size,cell_pci,cell_arfcn,
-        ) if table_only and not sql_paginated else None)
-        if table_page is not None:
+        ) if table_only and not sql_paginated and wanted_seconds_by_selection is None else None)
+        if wanted_seconds_by_selection is not None:
+            loaded=[]
+            for metric in selections:
+                wanted=wanted_seconds_by_selection.get(metric['selection'])
+                rows=([] if wanted is None else self.load(
+                    metric,
+                    cell_pci=metric.get('cell_pci',cell_pci),
+                    cell_arfcn=metric.get('cell_arfcn',cell_arfcn),
+                    include_total=False,
+                    wanted_seconds=[wanted],
+                ))
+                loaded.append((metric,rows))
+        elif table_page is not None:
             wanted_seconds,table_page_total=table_page
             loaded=[(
                 metric,
