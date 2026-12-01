@@ -1,3 +1,13 @@
+## 0.136.4 (patch) — BC4 2026-12-01 — PDU NR directs Vega sans enveloppe DCCH
+
+- Les enregistrements Vega `RRCReconfiguration message`,
+  `RRCReconfigurationComplete message` et `RadioBearerConfig IE` ont un
+  canal vide et contiennent directement le type ASN.1 annoncé. Ils sont
+  maintenant résolus par leur nom au lieu d'être rejetés comme canal inconnu
+  ou décodés à tort comme une enveloppe DCCH.
+- Sur `parcours_26Jun10_155941.8.nmf`, cela rend décodables les 2 502 messages
+  NR qui n'avaient aucune ligne `param_occurrence`, dont la séquence 736.
+
 ## 0.136.3 (patch) — BC4 2026-12-01 — Identité cell_ref dans les lignes Metrics v3
 
 - Les lignes de `/metrics/table` et `/metrics/analysis` publient désormais

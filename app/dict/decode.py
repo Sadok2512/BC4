@@ -224,17 +224,24 @@ def _nr_pdu_table() -> dict:
     return table
 
 
-def _nr_ie_table() -> dict:
-    if "NR_IE" in _PDU_CACHE:
-        return _PDU_CACHE["NR_IE"]
+def _nr_direct_pdu_table() -> dict:
+    if "NR_DIRECT" in _PDU_CACHE:
+        return _PDU_CACHE["NR_DIRECT"]
     from pycrate_asn1dir.RRCNR import NR_RRC_Definitions as N
 
     table = {
+        # Vega emits these already stripped from their DCCH envelope and does
+        # not publish a channel.  Decoding them as DL/UL-DCCH would consume
+        # the first payload bits as the envelope CHOICE and corrupt the PER
+        # bit alignment, so resolve the concrete ASN.1 type by message name.
+        "RRCReconfiguration message": N.RRCReconfiguration,
+        "RRCReconfigurationComplete message": N.RRCReconfigurationComplete,
+        "RadioBearerConfig IE": N.RadioBearerConfig,
         "UE-NR-Capability IE": N.UE_NR_Capability,
         "UE-MRDC-Capability IE": N.UE_MRDC_Capability,
         "FreqBandList IE": N.FreqBandList,
     }
-    _PDU_CACHE["NR_IE"] = table
+    _PDU_CACHE["NR_DIRECT"] = table
     return table
 
 
@@ -243,11 +250,12 @@ def resolve_pdu(system: str, channel: str | None, direction: str | None, message
     if system == "LTE":
         return _lte_pdu_table().get((channel or "", direction or ""))
     if system == "NR":
-        # Les IEs capability sont directement adressés par leur `message`
-        # (ex. "UE-NR-Capability IE") — pas par le canal.
-        ie = _nr_ie_table().get(message)
-        if ie is not None:
-            return ie
+        # Some Vega records contain a concrete message/IE payload without
+        # its channel envelope, so the message name is the only sound proof
+        # of the ASN.1 root type.
+        direct = _nr_direct_pdu_table().get(message)
+        if direct is not None:
+            return direct
         return _nr_pdu_table().get((channel or "", direction or ""))
     return None
 
