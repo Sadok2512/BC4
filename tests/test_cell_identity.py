@@ -19,6 +19,15 @@ def test_semantic_loader_uses_materialized_physical_identity():
     assert "row_number() OVER" not in loader
 
 
+def test_semantic_loader_never_averages_band_or_beam_identifiers():
+    source = Path("app/kpi/metrics_v3.py").read_text()
+    loader = source[source.index("def _load_semantic_cell"):source.index("def load(")]
+    assert "m['source_column'] in {'cell_bi','cell_band'}" in loader
+    assert "COUNT(DISTINCT s.value)" in loader
+    assert "THEN MIN(s.value)" in loader
+    assert "ELSE NULL END" in loader
+
+
 def test_series_route_forwards_physical_cell_filters():
     source = Path("app/routes/metrics.py").read_text()
     route = source[source.index("def series("):source.index("EVENT_SQL =")]

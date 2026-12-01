@@ -1,3 +1,8 @@
+## 0.137.1 (patch) — BC4 2026-12-01 — Identité exacte par métrique latest
+
+- `GET /metrics/latest` conserve une unique requête SQL LATERAL de localisation, puis construit chaque item par le chemin table mono-code afin que séquence, temps, PCI, ARFCN, système et référence appartiennent tous au code demandé.
+- `cell_bi` et `cell_band` ne sont plus moyennés : une valeur unique dans le groupe est publiée, plusieurs valeurs distinctes donnent `null`.
+
 ## 0.137.0 (minor) — BC4 2026-12-01 — Derniers échantillons groupés et index radio complets
 
 - `GET /api/projects/{project_id}/metrics/latest` renvoie, pour au plus 64

@@ -676,15 +676,26 @@ class Dataset:
         if wanted_seconds is not None:
             identity_filters += " AND s.second=ANY(:wanted_seconds)"
             params['wanted_seconds'] = wanted_seconds
+        if m['source_column'] in {'cell_bi','cell_band'}:
+            # Beam/band are identifiers, not continuous measurements. When
+            # one physical cell publishes several distinct identifiers in a
+            # second, averaging manufactures a value (for example 1.333...).
+            # Preserve the sole observed value, otherwise publish NULL.
+            value_sql = """CASE
+                       WHEN COUNT(DISTINCT s.value) FILTER (WHERE s.value IS NOT NULL)=1
+                       THEN MIN(s.value) FILTER (WHERE s.value IS NOT NULL)
+                       ELSE NULL END"""
+        else:
+            value_sql = """CASE WHEN SUM(s.weight) FILTER (WHERE s.weight>0)>0
+                       THEN SUM(s.value*s.weight) FILTER (WHERE s.weight>0)
+                            / SUM(s.weight) FILTER (WHERE s.weight>0)
+                       ELSE AVG(s.value) END"""
         grouped = f"""
             WITH physical AS (
               SELECT s.seq_first AS seq,MAX(s.seq_last) AS seq_last,s.second,
                      MIN(l.t_rel_s) AS exact_t_rel_s,
                      i.cell_pci,i.cell_arfcn,
-                     CASE WHEN SUM(s.weight) FILTER (WHERE s.weight>0)>0
-                       THEN SUM(s.value*s.weight) FILTER (WHERE s.weight>0)
-                            / SUM(s.weight) FILTER (WHERE s.weight>0)
-                       ELSE AVG(s.value) END AS value,
+                     {value_sql} AS value,
                      COUNT(*)::int AS observation_count,
                      MIN(s.cell_index)::int AS storage_order
               FROM nmf_cell_second s

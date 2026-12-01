@@ -273,22 +273,23 @@ def latest_metrics(project_id:str,response:Response,capture_id:str,codes:str,
         if last is None:raise HTTPException(404,'capture_has_no_rows')
         effective_at_seq=int(last)
     latest_seconds=latest_metric_seconds(dataset,selected,effective_at_seq)
-    table=dataset.response(
-        selected,group_by='none',page=1,page_size=max(25,len(selected)),
-        table_only=True,cell_pci=cell_pci,cell_arfcn=cell_arfcn,
-        wanted_seconds_by_selection=latest_seconds,
-    )
-    columns={column['code']:column for column in table['columns']}
     items=[]
     for metric in selected:
         code=metric['selection']
+        # A table row owns one physical-cell identity. Building one shared
+        # table for several codes lets codes sampled in the same second merge
+        # into that row and inherit whichever PCI/ARFCN was merged first.
+        # Keep the one bounded LATERAL locator above, but render each item with
+        # the exact single-code /metrics/table path that defines its contract.
+        table=dataset.response(
+            [metric],group_by='none',page=1,page_size=25,
+            table_only=True,cell_pci=cell_pci,cell_arfcn=cell_arfcn,
+            wanted_seconds_by_selection={
+                code:latest_seconds[code]
+            } if code in latest_seconds else {},
+        )
+        column=next(column for column in table['columns'] if column['code']==code)
         row=next((item for item in table['rows'] if item['values'].get(code) is not None),None)
-        if row is not None:
-            # Each item is the exact shape of a one-code /metrics/table row;
-            # do not leak values from another code whose latest sample happens
-            # to share the same capture-second bucket.
-            row={**row,'values':{code:row['values'][code]},
-                 'counts':{code:row['counts'][code]}}
-        items.append({'code':code,'column':columns[code],'row':row})
+        items.append({'code':code,'column':column,'row':row})
     response.headers['Server-Timing']=f'total;dur={(time.perf_counter()-started)*1000:.3f}'
     return {'at_seq':effective_at_seq,'items':items}
