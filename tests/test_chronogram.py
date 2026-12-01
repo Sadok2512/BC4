@@ -31,8 +31,7 @@ class DB:
         assert params=={'pid':'TEST-project','cap':'TEST-capture'}
         if 'FROM nmf_capture c' in str(sql):
             return Rows([{'decoder_version':'TEST-1.0.0','decoded_at':self.decoded_at,
-              'event_count':len(self.rows),'raw_count':len(self.rows),
-              'max_seq':max((r['seq'] for r in self.rows),default=-1)}])
+              'n_records':len(self.rows)}])
         return Rows(self.rows)
 
 def test_capture_clock_does_not_smooth_or_sort_timestamps():

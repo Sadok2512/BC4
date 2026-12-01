@@ -11,9 +11,7 @@ from sqlalchemy import text
 class CaptureStamp:
     decoder_version: str
     decoded_at: Any
-    event_count: int
-    raw_count: int
-    max_seq: int
+    record_count: int
 
 
 _CLOCKS: OrderedDict[tuple[str, str, str], tuple[CaptureStamp, tuple]] = OrderedDict()
@@ -21,13 +19,7 @@ _LOCK = Lock()
 
 
 def capture_stamp(db, project_id: str, capture_id: str) -> CaptureStamp:
-    row = db.execute(text("""SELECT c.decoder_version, c.decoded_at,
-        (SELECT count(*) FROM stg_event e
-         WHERE e.project_id=c.project_id AND e.capture_id=c.capture_id) AS event_count,
-        (SELECT count(*) FROM stg_event_raw r
-         WHERE r.project_id=c.project_id AND r.capture_id=c.capture_id) AS raw_count,
-        (SELECT COALESCE(max(r.seq),-1) FROM stg_event_raw r
-         WHERE r.project_id=c.project_id AND r.capture_id=c.capture_id) AS max_seq
+    row = db.execute(text("""SELECT c.decoder_version, c.decoded_at, c.n_records
       FROM nmf_capture c
       WHERE c.project_id=:pid AND c.capture_id=:cap"""),
       {"pid": project_id, "cap": capture_id}).mappings().one_or_none()
@@ -35,10 +27,10 @@ def capture_stamp(db, project_id: str, capture_id: str) -> CaptureStamp:
         # Let the endpoint's normal capture/clock validation produce its
         # established 404 contract. This value can never collide with a real
         # decoded capture.
-        return CaptureStamp("missing", None, -1, -1, -1)
+        return CaptureStamp("missing", None, -1)
     return CaptureStamp(
         str(row["decoder_version"] or "unknown"), row["decoded_at"],
-        int(row["event_count"]), int(row["raw_count"]), int(row["max_seq"]),
+        int(row["n_records"] or 0),
     )
 
 
@@ -46,8 +38,8 @@ def shared_clock(db, project_id: str, capture_id: str, build: Callable[[], tuple
     """Reuse one clock for population() and clock(), never across a reparse.
 
     The public cache identity is the requested
-    ``(project_id, capture_id, decoder_version)``. ``decoded_at`` and source
-    cardinality are compared inside the entry because reparsing with the same
+    ``(project_id, capture_id, decoder_version)``. ``decoded_at`` and the
+    capture metadata cardinality are compared inside the entry because reparsing with the same
     decoder version must invalidate the value too.
     """
     stamp = capture_stamp(db, project_id, capture_id)

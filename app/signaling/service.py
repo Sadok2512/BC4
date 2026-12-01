@@ -111,8 +111,7 @@ def _population_stamp(db, pid, cap) -> tuple:
     cached values never cross a source mutation or a Deep/Light upgrade.
     """
     stamp = capture_stamp(db, pid, cap)
-    return (stamp.decoder_version, stamp.decoded_at, stamp.event_count,
-            stamp.raw_count, stamp.max_seq)
+    return (stamp.decoder_version, stamp.decoded_at, stamp.record_count)
 
 
 def population(db,pid,cap, persist=True):

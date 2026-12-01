@@ -1,6 +1,8 @@
 """Task analytics: measured DRATE samples, never reconstructed from aggregates."""
+import hashlib
 import json
-import uuid
+from collections import OrderedDict
+from threading import Lock
 from typing import Literal
 from fastapi import APIRouter,Depends,HTTPException,Query
 from pydantic import BaseModel
@@ -66,9 +68,33 @@ def where(pid,f):
     if extra:clauses.append('EXISTS (SELECT 1 FROM measurement_points m WHERE m.project_id=t.project_id AND m.capture_id=t.capture_id AND m.seq BETWEEN t.seq_start AND t.seq_end AND '+' AND '.join(extra)+')')
     return ' AND '.join(clauses),p
 
+_EVIDENCE_CACHE: OrderedDict[str, dict] = OrderedDict()
+_EVIDENCE_LOCK = Lock()
+_EVIDENCE_CACHE_MAX = 512
+
+
 def evidence(db,pid,sql,params,pop):
-    rid=str(uuid.uuid4())
-    db.execute(text('INSERT INTO task_result(id,project_id,sql,filters,population,version) VALUES (:id,:pid,:sql,CAST(:f AS jsonb),CAST(:p AS jsonb),:v)'),{'id':rid,'pid':pid,'sql':sql,'f':json.dumps(params),'p':json.dumps(pop),'v':VERSION});db.commit()
+    """Return reproducible read evidence without turning GET into a write.
+
+    The former implementation inserted ``task_result`` and committed on every
+    analytics read.  Keep the replay payload in a bounded process cache for the
+    admin detail endpoint; legacy persisted result ids remain readable below.
+    """
+    payload = {
+        "project_id": pid,
+        "sql": sql,
+        "filters": params,
+        "population": pop,
+        "version": VERSION,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    rid = hashlib.sha256(canonical.encode()).hexdigest()[:32]
+    record = {"id": rid, **payload}
+    with _EVIDENCE_LOCK:
+        _EVIDENCE_CACHE[rid] = record
+        _EVIDENCE_CACHE.move_to_end(rid)
+        while len(_EVIDENCE_CACHE) > _EVIDENCE_CACHE_MAX:
+            _EVIDENCE_CACHE.popitem(last=False)
     return rid
 
 def population(tasks,samples,admissible,returned):return dict(tasks=tasks,samples=samples,admissible=admissible,returned=returned,excluded=samples-admissible)
@@ -147,6 +173,11 @@ def points(project_id:str,code:str,x:str='rsrp',limit:int=Query(5000,ge=1,le=500
 @router.get('/results/{result_id}')
 def result(result_id:str,actor:Actor=Depends(get_actor),db:Session=Depends(get_db)):
     require_role(actor,'admin')
+    with _EVIDENCE_LOCK:
+        cached = _EVIDENCE_CACHE.get(result_id)
+        if cached is not None:
+            _EVIDENCE_CACHE.move_to_end(result_id)
+            return dict(cached)
     r=db.execute(text('SELECT * FROM task_result WHERE id=:id'),{'id':result_id}).mappings().first()
     if not r:raise HTTPException(404,'result_not_found')
     return dict(r)

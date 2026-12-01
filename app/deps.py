@@ -23,7 +23,7 @@ from app.services.auth import TokenError, decode_token
 
 
 def with_statement_timeout_60s(db: Session = Depends(get_db)) -> Session:
-    """0.48.0 — Pose ``SET LOCAL statement_timeout = '60s'`` sur la
+    """Legacy router dependency; all read sessions are capped at 15 seconds.
     transaction courante. À attacher aux routers lecture (``/projects/*/kpi``,
     ``/dict``) pour qu'une requête bloquée ne traîne pas éternellement en
     attente d'un lock ou d'un scan dément.
@@ -32,7 +32,7 @@ def with_statement_timeout_60s(db: Session = Depends(get_db)) -> Session:
     de pollution du pool. SQLAlchemy ouvre la transaction au premier
     ``execute``, donc on force l'ouverture ici.
     """
-    db.execute(text("SET LOCAL statement_timeout = '60s'"))
+    db.execute(text("SET LOCAL statement_timeout = '15s'"))
     return db
 
 # auto_error=False : on gère nous-mêmes la 401 pour l'uniformiser avec les

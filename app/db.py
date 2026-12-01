@@ -1,5 +1,7 @@
 from collections.abc import Iterator
 
+from fastapi import Request
+from sqlalchemy import text
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -13,7 +15,10 @@ class Base(DeclarativeBase):
     pass
 
 
-def get_db() -> Iterator[Session]:
+READ_STATEMENT_TIMEOUT_MS = 15_000
+
+
+def get_db(request: Request) -> Iterator[Session]:
     """FastAPI dependency.
 
     0.48.0 — Durci : rollback explicite si la requête échoue, pour
@@ -25,6 +30,11 @@ def get_db() -> Iterator[Session]:
     """
     db = SessionLocal()
     try:
+        # Bound every HTTP read, including routes that do not opt into a
+        # router-specific dependency.  SET LOCAL disappears with this request's
+        # transaction and deliberately does not affect POST/PUT/PATCH/DELETE.
+        if request.method in {"GET", "HEAD"}:
+            db.execute(text(f"SET LOCAL statement_timeout = {READ_STATEMENT_TIMEOUT_MS}"))
         yield db
     except Exception:
         try:

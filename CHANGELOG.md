@@ -1,3 +1,17 @@
+## 0.136.5 (patch) — BC4 2026-12-01 — Lectures bornées et sans écritures annexes
+
+- Toutes les sessions HTTP GET/HEAD appliquent désormais un
+  `statement_timeout` transactionnel de 15 s ; les routes d'écriture ne sont
+  pas modifiées.
+- La preuve `evidence()` des lectures analytiques devient un identifiant
+  déterministe conservé dans un cache borné, sans `INSERT` ni `COMMIT` sur le
+  chemin GET. Les anciennes preuves persistées restent consultables.
+- Le stamp de cache Signaling repose sur `nmf_capture.decoder_version`,
+  `decoded_at` et `n_records`, sans les deux `count(*)` des tables d'événements.
+- Le compose impose une image API commune aux services `api` et
+  `import-worker`, afin que le worker ne puisse plus rester sur une version
+  antérieure.
+
 ## 0.136.4 (patch) — BC4 2026-12-01 — PDU NR directs Vega sans enveloppe DCCH
 
 - Les enregistrements Vega `RRCReconfiguration message`,
