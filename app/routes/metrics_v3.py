@@ -283,6 +283,12 @@ def latest_metrics(project_id:str,response:Response,capture_id:str,codes:str,
     for metric in selected:
         code=metric['selection']
         row=next((item for item in table['rows'] if item['values'].get(code) is not None),None)
+        if row is not None:
+            # Each item is the exact shape of a one-code /metrics/table row;
+            # do not leak values from another code whose latest sample happens
+            # to share the same capture-second bucket.
+            row={**row,'values':{code:row['values'][code]},
+                 'counts':{code:row['counts'][code]}}
         items.append({'code':code,'column':columns[code],'row':row})
     response.headers['Server-Timing']=f'total;dur={(time.perf_counter()-started)*1000:.3f}'
     return {'at_seq':effective_at_seq,'items':items}
