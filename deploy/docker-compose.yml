@@ -52,7 +52,7 @@ services:
       start_period: 20s
 
   api:
-    image: bc4-api:0.136.4-79e6109
+    image: &bc4_api_image bc4-api:0.136.5-0b2e50b
     build: ./bc4-back
     restart: unless-stopped
     environment:
@@ -134,7 +134,7 @@ services:
       retries: 20
 
   import-worker:
-    image: bc4-api:0.135.1-tti-table
+    image: *bc4_api_image
     command: python -m app.services.import_worker
     restart: unless-stopped
     environment:
