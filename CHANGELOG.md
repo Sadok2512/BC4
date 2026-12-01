@@ -1,3 +1,12 @@
+## 0.136.3 (patch) — BC4 2026-12-01 — Identité cell_ref dans les lignes Metrics v3
+
+- Les lignes de `/metrics/table` et `/metrics/analysis` publient désormais
+  `cell_site_name`, `cell_sector` et `cell_ref_confidence` pour leur cellule.
+  Une CHI LTE avec ECI exact est prouvée (`chi_eci_exact`) ; sinon seul un
+  couple ARFCN+PCI ayant une unique ligne `cell_ref` est accepté
+  (`radio_arfcn_pci_unique`). Une identité absente ou ambiguë reste `null` :
+  aucune distance ni cellule géographiquement la plus proche n'est utilisée.
+
 ## 0.136.2 (patch) — BC4 2026-11-28 — Registre RB : rôle porteuse par raw_cell_type sur les nœuds live (Agent BC1)
 
 - Les nœuds live du catalogue n'ont pas `field_system` mais `cell_system` et

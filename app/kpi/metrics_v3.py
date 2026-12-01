@@ -89,6 +89,13 @@ def _merge_table_cell_metadata(row, metric, observations):
     if row.get('cell_label') is None or has_physical_identity:
         row['cell_label'] = display['label']
         row['cell_system'] = display['system']
+        exact_eligible = (
+            metric.get('event') == 'CELLMEAS'
+            and display.get('system') == 'LTE'
+            and display.get('raw_cell_type') == 0
+        )
+        if exact_eligible:
+            row['_cell_ref_exact_eligible'] = True
     if pci is not None:
         row['cell_pci'] = pci
     else:
@@ -97,6 +104,104 @@ def _merge_table_cell_metadata(row, metric, observations):
         row['cell_arfcn'] = arfcn
     else:
         row.setdefault('cell_arfcn', None)
+
+
+def _enrich_table_cell_references(db, project_id, capture_id, rows):
+    """Publish a cell reference only from a radio identity proof.
+
+    The rules deliberately mirror the identity-bearing map paths while
+    excluding their geographic fallbacks: an LTE serving row may use the
+    previous-or-same CHI ECI (exact/proven); otherwise a physical
+    ``(system, ARFCN, PCI)`` is accepted only when it has exactly one
+    ``cell_ref`` candidate. Ambiguous or absent identities stay null. No
+    position, distance or nearest-site ranking participates in this join.
+    """
+    for row in rows:
+        row['cell_site_name'] = None
+        row['cell_sector'] = None
+        row['cell_ref_confidence'] = None
+    if not rows:
+        return
+
+    max_seq = max(int(row['seq_first']) for row in rows)
+    chi_rows = [dict(item) for item in db.execute(text("""
+        SELECT seq,raw_fields->>'c9' AS eci
+        FROM stg_event_raw
+        WHERE project_id=:pid AND capture_id=:cap
+          AND event_code='CHI' AND system='LTE' AND seq<=:max_seq
+          AND raw_fields->>'c9' ~ '^[0-9]+$'
+        ORDER BY project_id,capture_id,seq
+    """), {'pid': project_id, 'cap': capture_id, 'max_seq': max_seq}).mappings()]
+    ecis = sorted({item['eci'] for item in chi_rows})
+    exact_refs = {}
+    if ecis:
+        # metrics_map uses the final id in this same deterministic ordering.
+        for item in db.execute(text("""
+            SELECT eci,id,site_name,sector,pci,earfcn
+            FROM cell_ref WHERE eci=ANY(:ecis)
+            ORDER BY eci,id
+        """), {'ecis': ecis}).mappings():
+            exact_refs[item['eci']] = dict(item)
+
+    previous = None
+    chi_index = 0
+    ordered_rows = sorted(rows, key=lambda row: int(row['seq_first']))
+    unresolved = []
+    for row in ordered_rows:
+        while chi_index < len(chi_rows) and chi_rows[chi_index]['seq'] <= row['seq_first']:
+            previous = chi_rows[chi_index]
+            chi_index += 1
+        reference = exact_refs.get(previous['eci']) if previous else None
+        if row.pop('_cell_ref_exact_eligible', False) and reference is not None:
+            row['cell_site_name'] = reference['site_name']
+            row['cell_sector'] = reference['sector']
+            row['cell_ref_confidence'] = 'chi_eci_exact'
+            continue
+        system = {'LTE': 7, 'NR': 9}.get(row.get('cell_system'))
+        arfcn = row.get('cell_arfcn')
+        pci = row.get('cell_pci')
+        if system is not None and arfcn is not None and pci is not None:
+            unresolved.append((row, system, int(arfcn), int(pci)))
+
+    wanted = sorted({(system, arfcn, pci) for _, system, arfcn, pci in unresolved})
+    unique_refs = {}
+    if wanted:
+        candidates = db.execute(text("""
+            WITH wanted AS (
+              SELECT * FROM unnest(
+                CAST(:systems AS smallint[]),CAST(:arfcns AS integer[]),
+                CAST(:pcis AS integer[])
+              ) AS w(system,arfcn,pci)
+            ), matching AS (
+              SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
+              FROM wanted w JOIN cell_ref r
+                ON w.system=7 AND r.earfcn=w.arfcn AND r.pci=w.pci
+              UNION ALL
+              SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
+              FROM wanted w JOIN cell_ref r
+                ON w.system=9 AND r.nr_arfcn=w.arfcn AND r.pci=w.pci
+            )
+            SELECT system,arfcn,pci,MIN(site_name) AS site_name,
+                   MIN(sector) AS sector,COUNT(*)::int AS candidate_count
+            FROM matching GROUP BY system,arfcn,pci
+            HAVING COUNT(*)=1
+            ORDER BY system,arfcn,pci
+        """), {
+            'systems': [item[0] for item in wanted],
+            'arfcns': [item[1] for item in wanted],
+            'pcis': [item[2] for item in wanted],
+        }).mappings()
+        unique_refs = {
+            (int(item['system']), int(item['arfcn']), int(item['pci'])): dict(item)
+            for item in candidates
+        }
+    for row, system, arfcn, pci in unresolved:
+        reference = unique_refs.get((system, arfcn, pci))
+        if reference is None:
+            continue
+        row['cell_site_name'] = reference['site_name']
+        row['cell_sector'] = reference['sector']
+        row['cell_ref_confidence'] = 'radio_arfcn_pci_unique'
 
 CATEGORIES = {
  'radio_serving':'Radio serving', 'neighbours':'Neighbours', 'carrier_aggregation':'Carrier Aggregation',
@@ -1260,6 +1365,9 @@ class Dataset:
         page_rows=(ordered if sql_paginated or table_page is not None else
                    ordered[(page-1)*page_size:page*page_size])
         rows_to_enrich=page_rows if (table_only or series_only) else ordered
+        _enrich_table_cell_references(
+            self.db,self.pid,self.cap,rows_to_enrich,
+        )
         from decimal import Decimal
         # 0.75.0 — time_local (= ancien time_label), time_utc (local - offset)
         # et join GPS previous-or-same seq (sur seq_first).
