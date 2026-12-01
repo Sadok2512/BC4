@@ -3,7 +3,9 @@
 - `GET /api/projects/{project_id}/metrics/latest` renvoie, pour au plus 64
   métriques, leur dernière ligne réelle à une séquence donnée. La recherche
   est bornée en SQL par métrique (`LATERAL`, ordre décroissant, limite 1) et
-  conserve exactement le descripteur et la ligne de la table Metrics v3.
+  conserve exactement le descripteur et la ligne de la table Metrics v3. Un
+  index par métrique et séquence descendante sert ces sondes sans parcourir
+  l'historique de la capture.
 - Deux index `cell_ref` non partiels couvrent les identités LTE et NR du
   résolveur, y compris les références sans géométrie. Les index géographiques
   partiels de la carte restent inchangés et aucun filtre géométrique n'est
