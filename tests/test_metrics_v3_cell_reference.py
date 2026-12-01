@@ -1,3 +1,6 @@
+from copy import deepcopy
+
+from app.kpi.cell_ref_cache import invalidate_cell_reference_cache
 from app.kpi.metrics_v3 import _enrich_table_cell_references
 
 
@@ -6,19 +9,32 @@ class _Result:
         self.rows = rows
 
     def mappings(self):
-        return self.rows
+        return self
+
+    def __iter__(self):
+        return iter(self.rows)
+
+    def first(self):
+        return self.rows[0] if self.rows else None
 
 
 class _Db:
-    def __init__(self, chi, exact, unique):
+    def __init__(self, chi, exact, unique, generation="ref-fixture"):
         self.chi = chi
         self.exact = exact
         self.unique = unique
+        self.generation = generation
         self.calls = []
 
-    def execute(self, statement, params):
+    def execute(self, statement, params=None):
+        params = params or {}
         sql = str(statement)
         self.calls.append((sql, params))
+        if "FROM reference_import" in sql:
+            return _Result([{
+                "id": self.generation, "rows_loaded": 1,
+                "rows_rejected": 0, "snapshot_date": "2026-12-01",
+            }])
         if "FROM stg_event_raw" in sql:
             return _Result(self.chi)
         if "WHERE eci=ANY" in sql:
@@ -29,6 +45,7 @@ class _Db:
 
 
 def test_table_cell_reference_prefers_exact_chi_then_unique_radio_identity():
+    invalidate_cell_reference_cache()
     rows = [
         {"seq_first": 20, "cell_system": "LTE", "cell_arfcn": 1675,
          "cell_pci": 349, "_cell_ref_exact_eligible": True},
@@ -54,6 +71,7 @@ def test_table_cell_reference_prefers_exact_chi_then_unique_radio_identity():
 
 
 def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
+    invalidate_cell_reference_cache()
     rows = [{"seq_first": 30, "cell_system": "LTE", "cell_arfcn": 375,
              "cell_pci": 349, "_cell_ref_exact_eligible": False}]
     db = _Db([], [], [])
@@ -67,3 +85,67 @@ def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
     assert "HAVING COUNT(*)=1" in sql
     assert "distance" not in sql.lower()
     assert "nearest" not in sql.lower()
+
+
+def test_bounded_chi_page_matches_legacy_full_history_fixture():
+    """Last-before-page + in-page CHI yields the legacy full-scan result."""
+    rows = [
+        {"seq_first": 20, "cell_system": "LTE", "cell_arfcn": 100,
+         "cell_pci": 1, "_cell_ref_exact_eligible": True},
+        {"seq_first": 30, "cell_system": "LTE", "cell_arfcn": 100,
+         "cell_pci": 2, "_cell_ref_exact_eligible": True},
+    ]
+    exact = [
+        {"eci": "200", "id": "b", "site_name": "Serving B", "sector": "2"},
+        {"eci": "300", "id": "c", "site_name": "Serving C", "sector": "3"},
+    ]
+    legacy_db = _Db(
+        [{"seq": 1, "eci": "100"}, {"seq": 15, "eci": "200"},
+         {"seq": 25, "eci": "300"}],
+        exact,
+        [],
+    )
+    bounded_db = _Db(
+        [{"seq": 15, "eci": "200"}, {"seq": 25, "eci": "300"}],
+        exact,
+        [],
+    )
+    legacy_rows, bounded_rows = deepcopy(rows), deepcopy(rows)
+
+    invalidate_cell_reference_cache()
+    _enrich_table_cell_references(legacy_db, "vega", "capture", legacy_rows)
+    invalidate_cell_reference_cache()
+    _enrich_table_cell_references(bounded_db, "vega", "capture", bounded_rows)
+
+    assert bounded_rows == legacy_rows
+    chi_sql, chi_params = next(
+        call for call in bounded_db.calls if "FROM stg_event_raw" in call[0]
+    )
+    assert "ORDER BY seq DESC LIMIT 1" in chi_sql
+    assert "seq BETWEEN :min_seq AND :max_seq" in chi_sql
+    assert chi_params["min_seq"] == 20
+    assert chi_params["max_seq"] == 30
+
+
+def test_unique_candidate_cache_keeps_null_and_clears_on_new_import():
+    rows = [{"seq_first": 30, "cell_system": "LTE", "cell_arfcn": 375,
+             "cell_pci": 349, "_cell_ref_exact_eligible": False}]
+    first = _Db([], [], [], generation="ref-1")
+    second = _Db([], [], [{"system": 7, "arfcn": 375, "pci": 349,
+                           "site_name": "must stay hidden", "sector": "1"}],
+                 generation="ref-1")
+    changed = _Db([], [], [{"system": 7, "arfcn": 375, "pci": 349,
+                            "site_name": "new reference", "sector": "2"}],
+                  generation="ref-2")
+
+    invalidate_cell_reference_cache()
+    _enrich_table_cell_references(first, "vega", "capture", deepcopy(rows))
+    cached_rows = deepcopy(rows)
+    _enrich_table_cell_references(second, "vega", "capture", cached_rows)
+    assert cached_rows[0]["cell_site_name"] is None
+    assert not any("WITH wanted AS" in sql for sql, _ in second.calls)
+
+    changed_rows = deepcopy(rows)
+    _enrich_table_cell_references(changed, "vega", "capture", changed_rows)
+    assert changed_rows[0]["cell_site_name"] == "new reference"
+    assert any("WITH wanted AS" in sql for sql, _ in changed.calls)

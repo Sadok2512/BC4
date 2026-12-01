@@ -472,6 +472,10 @@ def ingest_csv_stream(
         },
     )
     db.commit()
+    # API processes also observe the durable reference_import generation on
+    # their next read; this clears the importing process immediately.
+    from app.kpi.cell_ref_cache import invalidate_cell_reference_cache
+    invalidate_cell_reference_cache()
     return report
 
 

@@ -19,6 +19,7 @@ from app.kpi.metrics import metric_catalog
 from app.kpi.metrics_map import build_map_points
 from app.kpi.population import context_sql, predicate, validate_operators
 from app.kpi.service import date_from_start_at_py
+from app.kpi.cell_ref_cache import unique_cell_references
 
 
 def _pair_previous_or_same(xr, yr):
@@ -123,15 +124,32 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
     if not rows:
         return
 
+    min_seq = min(int(row['seq_first']) for row in rows)
     max_seq = max(int(row['seq_first']) for row in rows)
     chi_rows = [dict(item) for item in db.execute(text("""
-        SELECT seq,raw_fields->>'c9' AS eci
-        FROM stg_event_raw
-        WHERE project_id=:pid AND capture_id=:cap
-          AND event_code='CHI' AND system='LTE' AND seq<=:max_seq
-          AND raw_fields->>'c9' ~ '^[0-9]+$'
-        ORDER BY project_id,capture_id,seq
-    """), {'pid': project_id, 'cap': capture_id, 'max_seq': max_seq}).mappings()]
+        WITH prior AS (
+          SELECT seq,raw_fields->>'c9' AS eci
+          FROM stg_event_raw
+          WHERE project_id=:pid AND capture_id=:cap
+            AND event_code='CHI' AND system='LTE' AND seq<=:min_seq
+            AND raw_fields->>'c9' ~ '^[0-9]+$'
+          ORDER BY seq DESC LIMIT 1
+        ), page_window AS (
+          SELECT seq,raw_fields->>'c9' AS eci
+          FROM stg_event_raw
+          WHERE project_id=:pid AND capture_id=:cap
+            AND event_code='CHI' AND system='LTE'
+            AND seq BETWEEN :min_seq AND :max_seq
+            AND raw_fields->>'c9' ~ '^[0-9]+$'
+        )
+        SELECT seq,eci FROM prior
+        UNION
+        SELECT seq,eci FROM page_window
+        ORDER BY seq
+    """), {
+        'pid': project_id, 'cap': capture_id,
+        'min_seq': min_seq, 'max_seq': max_seq,
+    }).mappings()]
     ecis = sorted({item['eci'] for item in chi_rows})
     exact_refs = {}
     if ecis:
@@ -163,38 +181,8 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
         if system is not None and arfcn is not None and pci is not None:
             unresolved.append((row, system, int(arfcn), int(pci)))
 
-    wanted = sorted({(system, arfcn, pci) for _, system, arfcn, pci in unresolved})
-    unique_refs = {}
-    if wanted:
-        candidates = db.execute(text("""
-            WITH wanted AS (
-              SELECT * FROM unnest(
-                CAST(:systems AS smallint[]),CAST(:arfcns AS integer[]),
-                CAST(:pcis AS integer[])
-              ) AS w(system,arfcn,pci)
-            ), matching AS (
-              SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
-              FROM wanted w JOIN cell_ref r
-                ON w.system=7 AND r.earfcn=w.arfcn AND r.pci=w.pci
-              UNION ALL
-              SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
-              FROM wanted w JOIN cell_ref r
-                ON w.system=9 AND r.nr_arfcn=w.arfcn AND r.pci=w.pci
-            )
-            SELECT system,arfcn,pci,MIN(site_name) AS site_name,
-                   MIN(sector) AS sector,COUNT(*)::int AS candidate_count
-            FROM matching GROUP BY system,arfcn,pci
-            HAVING COUNT(*)=1
-            ORDER BY system,arfcn,pci
-        """), {
-            'systems': [item[0] for item in wanted],
-            'arfcns': [item[1] for item in wanted],
-            'pcis': [item[2] for item in wanted],
-        }).mappings()
-        unique_refs = {
-            (int(item['system']), int(item['arfcn']), int(item['pci'])): dict(item)
-            for item in candidates
-        }
+    wanted = {(system, arfcn, pci) for _, system, arfcn, pci in unresolved}
+    unique_refs = unique_cell_references(db, wanted)
     for row, system, arfcn, pci in unresolved:
         reference = unique_refs.get((system, arfcn, pci))
         if reference is None:

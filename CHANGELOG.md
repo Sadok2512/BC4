@@ -1,3 +1,14 @@
+## 0.136.6 (patch) — BC4 2026-12-01 — Enrichissement cell_ref borné et mémorisé
+
+- L'enrichissement des pages Metrics v3 ne relit plus toutes les CHI depuis
+  le début de la capture : il charge la dernière CHI précédant la page, puis
+  uniquement les CHI comprises dans les bornes de la page.
+- La résolution unique `(système, ARFCN, PCI)` est mémorisée, y compris pour
+  les résultats absents ou ambigus. Le cache de chaque processus est invalidé
+  dès qu'une nouvelle importation `cell_ref` terminée est observée.
+- La règle d'identité reste inchangée : ECI CHI exact, sinon candidat
+  ARFCN+PCI unique, et `null` en cas d'absence ou d'ambiguïté.
+
 ## 0.136.5 (patch) — BC4 2026-12-01 — Lectures bornées et sans écritures annexes
 
 - Toutes les sessions HTTP GET/HEAD appliquent désormais un
