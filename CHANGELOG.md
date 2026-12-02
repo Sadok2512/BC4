@@ -1,3 +1,9 @@
+## 0.138.3 (patch) — BC1 2026-12-02 — Lookup probable compatible avec cell_ref
+
+- Le lookup probable bande/PCI/GPS ne filtre plus sur une colonne
+  `cell_ref.system` inexistante. L'éligibilité LTE reste contrôlée avant la
+  requête et les lectures `/metrics/series` ne tombent plus en erreur 500.
+
 ## 0.138.2 (patch) — BC1 2026-12-02 — RAT serving explicite et noms probables alignés carte
 
 - Les points de carte publient `serving_cell_system` depuis la preuve de

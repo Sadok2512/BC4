@@ -101,7 +101,10 @@ def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
     assert "ST_DWithin" in geo_sql
     assert "10000" in geo_sql
     assert "ORDER BY s.seq DESC,s.id DESC LIMIT 1" in geo_sql
-    assert "r.system=7" in geo_sql
+    # cell_ref has no RAT/system column. LTE eligibility is already proved by
+    # the caller before rows enter geo_unresolved; do not query a phantom
+    # column here (that used to turn every metrics/series request into 500).
+    assert "r.system" not in geo_sql
     assert "ORDER BY pci_rank,distance_m,id" in geo_sql
     assert "timestamp" not in geo_sql.lower()
 

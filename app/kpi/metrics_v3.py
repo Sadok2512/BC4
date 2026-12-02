@@ -293,7 +293,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
                    ST_SetSRID(ST_MakePoint(w.lon,w.lat),4326)::geography
                  ) AS distance_m
           FROM positioned w
-          JOIN cell_ref r ON r.system=7 AND r.band_mhz=w.band_mhz
+          JOIN cell_ref r ON r.band_mhz=w.band_mhz
           WHERE w.lat IS NOT NULL AND w.lon IS NOT NULL AND r.geom IS NOT NULL
             AND ST_DWithin(
               r.geom::geography,
