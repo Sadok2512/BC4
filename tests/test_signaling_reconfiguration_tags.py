@@ -93,6 +93,7 @@ def test_one_indexed_batch_query_per_page_and_null_for_other_messages():
     sql, params = db.calls[0]
     assert "e.id=ANY(:event_ids)" in sql
     assert "JOIN param_occurrence p ON p.stg_event_id=e.id" in sql
+    assert "p.project_id=:pid AND p.system='LTE'" in sql
     assert params["event_ids"] == [101]
     assert enriched[0]["reconf_tags"] == [{"kind": "MEAS_CONFIG"}]
     assert enriched[1]["reconf_tags"] is None

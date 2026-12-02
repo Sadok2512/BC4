@@ -389,11 +389,12 @@ def reconfiguration_tags(db, pid, cap, page_rows):
           )
       ), scg_paths AS (
         SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted
-        FROM stg_event e
-        JOIN param_occurrence p ON p.stg_event_id=e.id
-        WHERE e.project_id=:pid AND e.capture_id=:cap
+        FROM param_occurrence p
+        JOIN stg_event e ON e.id=p.stg_event_id
+        WHERE p.project_id=:pid AND p.system='LTE'
+          AND p.message='RRCConnectionReconfiguration'
+          AND e.project_id=:pid AND e.capture_id=:cap
           AND e.seq<=:max_seq
-          AND e.system='LTE' AND e.message='RRCConnectionReconfiguration'
           AND p.path LIKE :nr_config_like
       )
       SELECT DISTINCT event_id,seq,path,value,value_converted
