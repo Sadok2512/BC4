@@ -1,0 +1,80 @@
+{
+  "projectId": "2cfcd76eafe7",
+  "captureId": "cbfd9cde65b5",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "shown": {
+    "label": "shown",
+    "shell": {
+      "x": 310,
+      "y": 126,
+      "width": 1582,
+      "height": 560,
+      "right": 1892,
+      "bottom": 686
+    },
+    "es": {
+      "x": 311,
+      "y": 165,
+      "width": 1580,
+      "height": 520,
+      "right": 1891,
+      "bottom": 685
+    },
+    "tableCount": 1,
+    "button": "Hide table",
+    "storedHeight": {
+      "signaling:eventStream-height": 560
+    }
+  },
+  "hidden": {
+    "label": "hidden",
+    "shell": {
+      "x": 310,
+      "y": 126,
+      "width": 1582,
+      "height": 344.75,
+      "right": 1892,
+      "bottom": 470.75
+    },
+    "es": {
+      "x": 311,
+      "y": 165,
+      "width": 1580,
+      "height": 304.75,
+      "right": 1891,
+      "bottom": 469.75
+    },
+    "tableCount": 0,
+    "button": "Show table",
+    "storedHeight": {
+      "signaling:eventStream-height": 560
+    }
+  },
+  "restored": {
+    "label": "restored",
+    "shell": {
+      "x": 310,
+      "y": 126,
+      "width": 1582,
+      "height": 560,
+      "right": 1892,
+      "bottom": 686
+    },
+    "es": {
+      "x": 311,
+      "y": 165,
+      "width": 1580,
+      "height": 520,
+      "right": 1891,
+      "bottom": 685
+    },
+    "tableCount": 1,
+    "button": "Hide table",
+    "storedHeight": {
+      "signaling:eventStream-height": 560
+    }
+  }
+}
