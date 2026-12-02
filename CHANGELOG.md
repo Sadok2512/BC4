@@ -1,3 +1,13 @@
+## 0.138.0 (minor) — BC4 2026-12-02 — Contenu des reconfigurations RRC
+
+- Les lignes `RRCConnectionReconfiguration` de la liste Signaling publient
+  `reconf_tags`, dérivé exclusivement des chemins ASN.1 décodés de leur
+  `param_occurrence` (handover, SCG, SCell, mesures et DRB). Les autres
+  messages publient `null`.
+- Une seule requête groupée, servie par les index capture/séquence et
+  `param_occurrence(stg_event_id)`, enrichit chaque page ; aucun accès par
+  ligne n'est ajouté.
+
 ## 0.137.4 (patch) — BC4 2026-12-02 — Identités Signaling visibles par décision propriétaire
 
 - Décision du propriétaire de la SIM et des mesures : `signaling/details`

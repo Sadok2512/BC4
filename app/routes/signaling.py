@@ -22,6 +22,14 @@ router=APIRouter(prefix='/projects/{project_id}/signaling',tags=['signaling'],de
 # first load; the short TTL also guarantees eventual visibility of new files.
 _CAPTURES_CACHE: dict[str, tuple[float, list[dict]]] = {}
 
+class ReconfTag(BaseModel):
+    kind:Literal[
+      'HO_INTRA_FREQ','HO_INTER_FREQ','SCG_ADD','SCG_MOD','SCG_RELEASE',
+      'SCELL_ADD','SCELL_RELEASE','MEAS_CONFIG','DRB_SETUP','DRB_RELEASE']
+    n:int|None=None
+    target_pci:int|None=None
+    target_arfcn:int|None=None
+
 class Line(BaseModel):
     capture_id:str
     seq:int
@@ -38,6 +46,7 @@ class Line(BaseModel):
     procedure_ids:list[str]
     has_tree:bool
     source:str
+    reconf_tags:list[ReconfTag]|None=None
 
 class Procedure(BaseModel):
     id:str
@@ -223,8 +232,10 @@ def lines(project_id:str,capture_id:str,page:int=Query(1,ge=1),size:int=Query(10
     selected_page=next((i//size+1 for i,r in enumerate(selected) if r['seq']==seq),None)
     if selected_page:page=selected_page
     protocol_counts={p:sum(r['protocol']==p for r in rows) for p in svc.PROTOCOLS}
+    page_rows=svc.reconfiguration_tags(
+      db,project_id,capture_id,selected[(page-1)*size:page*size])
     return dict(**envelope(project_id,capture_id,selected,{**f,'sort':sort,'order':order,'page':page,'size':size}),
-      rows=selected[(page-1)*size:page*size],total=len(selected),page=page,size=size,pages=math.ceil(len(selected)/size),
+      rows=page_rows,total=len(selected),page=page,size=size,pages=math.ceil(len(selected)/size),
       protocol_counts=protocol_counts,layer_counts={svc.LAYER_FOR_PROTOCOL[p]:c for p,c in protocol_counts.items()},
       procedures=procedures,selected_page=selected_page)
 

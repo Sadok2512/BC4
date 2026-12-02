@@ -238,6 +238,184 @@ def filtered(rows,protocols=None,direction=None,q=None,procedure=None,technology
       (to_s is None or r['t_rel_s'] is not None and r['t_rel_s']<=to_s)]
 
 
+# The decoder currently spells the release node with a lower-case "c" in
+# "configuration". Keep the stored spelling explicit: tags are evidence from
+# param_occurrence paths, never guesses from a message label.
+_RRC_RECONFIG_PREFIX = (
+    'rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/'
+)
+_MOBILITY_PATH = _RRC_RECONFIG_PREFIX + 'mobilityControlInfo'
+_TARGET_PCI_PATH = _MOBILITY_PATH + '/targetPhysCellId'
+_TARGET_ARFCN_PATH = _MOBILITY_PATH + '/carrierFreq/dl-CarrierFreq'
+_MEAS_CONFIG_PATH = _RRC_RECONFIG_PREFIX + 'measConfig'
+_DRB_ADD_PATH = _RRC_RECONFIG_PREFIX + 'radioResourceConfigDedicated/drb-ToAddModList'
+_DRB_RELEASE_PATH = _RRC_RECONFIG_PREFIX + 'radioResourceConfigDedicated/drb-ToReleaseList'
+_SCG_SETUP_SEGMENT = '/nr-Config-r15/setup/nr-SecondaryCellGroupConfig-r15'
+_SCG_RELEASE_SEGMENT = '/nr-Config-r15/release'
+_SCELL_ADD_SEGMENT = '/sCellToAddModList-r10'
+_SCELL_RELEASE_SEGMENT = '/sCellToReleaseList-r10'
+
+
+def _integer_occurrence(row):
+    for key in ('value_converted', 'value'):
+        value = row.get(key)
+        if value is None:
+            continue
+        try:
+            return int(float(str(value)))
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _list_entry_count(paths, list_path):
+    """Count decoded list entries, including scalar one-element lists."""
+    indexes = set()
+    scalar_values = []
+    pattern = re.compile(re.escape(list_path) + r'/\[(\d+)\](?:/|$)')
+    for row in paths:
+        path = row['path']
+        match = pattern.search(path)
+        if match:
+            indexes.add(int(match.group(1)))
+        elif path.endswith(list_path):
+            scalar_values.append(row.get('value'))
+    if indexes:
+        return len(indexes)
+    if not scalar_values:
+        return 0
+    value = scalar_values[-1]
+    if value is None or str(value).strip() == '':
+        return 1
+    try:
+        decoded = json.loads(str(value))
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return 1
+    return len(decoded) if isinstance(decoded, list) else 1
+
+
+def _derive_reconfiguration_tags(path_rows, target_event_ids):
+    """Build content tags from one ordered batch of decoded ASN.1 paths."""
+    target_event_ids = set(target_event_ids)
+    by_event = defaultdict(list)
+    seq_by_event = {}
+    for row in path_rows:
+        event_id = row['event_id']
+        by_event[event_id].append(row)
+        seq_by_event[event_id] = row['seq']
+
+    output = {event_id: [] for event_id in target_event_ids}
+    scg_configured = False
+    for event_id in sorted(by_event, key=lambda item: (seq_by_event[item], item)):
+        paths = by_event[event_id]
+        names = {row['path'] for row in paths}
+        scg_setup = any(_SCG_SETUP_SEGMENT in path for path in names)
+        scg_release = any(_SCG_RELEASE_SEGMENT in path for path in names)
+        if event_id in target_event_ids:
+            tags = output[event_id]
+            mobility = any(
+                path == _MOBILITY_PATH or path.startswith(_MOBILITY_PATH + '/')
+                for path in names
+            )
+            if mobility:
+                pci_row = next((row for row in paths if row['path'] == _TARGET_PCI_PATH), None)
+                arfcn_row = next((row for row in paths if row['path'] == _TARGET_ARFCN_PATH), None)
+                tag = {
+                    'kind': 'HO_INTER_FREQ' if arfcn_row is not None else 'HO_INTRA_FREQ',
+                }
+                if pci_row is not None and (pci := _integer_occurrence(pci_row)) is not None:
+                    tag['target_pci'] = pci
+                if arfcn_row is not None and (arfcn := _integer_occurrence(arfcn_row)) is not None:
+                    tag['target_arfcn'] = arfcn
+                tags.append(tag)
+            if scg_setup:
+                tags.append({'kind': 'SCG_MOD' if scg_configured else 'SCG_ADD'})
+            if scg_release:
+                tags.append({'kind': 'SCG_RELEASE'})
+            for segment, kind in (
+                (_SCELL_ADD_SEGMENT, 'SCELL_ADD'),
+                (_SCELL_RELEASE_SEGMENT, 'SCELL_RELEASE'),
+            ):
+                count = _list_entry_count(paths, segment)
+                if count:
+                    tags.append({'kind': kind, 'n': count})
+            if any(
+                path == _MEAS_CONFIG_PATH or path.startswith(_MEAS_CONFIG_PATH + '/')
+                for path in names
+            ):
+                tags.append({'kind': 'MEAS_CONFIG'})
+            for list_path, kind in (
+                (_DRB_ADD_PATH, 'DRB_SETUP'),
+                (_DRB_RELEASE_PATH, 'DRB_RELEASE'),
+            ):
+                count = _list_entry_count(paths, list_path)
+                if count:
+                    tags.append({'kind': kind, 'n': count})
+        if scg_setup:
+            scg_configured = True
+        if scg_release:
+            scg_configured = False
+    return output
+
+
+def reconfiguration_tags(db, pid, cap, page_rows):
+    """Enrich one response page with one indexed param_occurrence query."""
+    rows = [dict(row, reconf_tags=None) for row in page_rows]
+    targets = [
+        row for row in rows
+        if row.get('technology') == 'LTE'
+        and row.get('message_name') == 'RRCConnectionReconfiguration'
+        and row.get('event_id') is not None
+    ]
+    if not targets:
+        return rows
+    event_ids = [row['event_id'] for row in targets]
+    max_seq = max(row['seq'] for row in targets)
+    # page_paths is restricted by the FK index on param_occurrence.stg_event_id.
+    # scg_paths uses the capture/seq index to replay only SCG state transitions
+    # up to this page. Both sets are returned by this single SQL statement.
+    path_rows = query(db, """
+      WITH page_paths AS (
+        SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted
+        FROM stg_event e
+        JOIN param_occurrence p ON p.stg_event_id=e.id
+        WHERE e.project_id=:pid AND e.capture_id=:cap
+          AND e.id=ANY(:event_ids)
+          AND (
+            p.path LIKE :mobility_like OR p.path LIKE :meas_like
+            OR p.path LIKE :drb_add_like OR p.path LIKE :drb_release_like
+            OR p.path LIKE :nr_config_like
+            OR p.path LIKE :scell_add_like OR p.path LIKE :scell_release_like
+          )
+      ), scg_paths AS (
+        SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted
+        FROM stg_event e
+        JOIN param_occurrence p ON p.stg_event_id=e.id
+        WHERE e.project_id=:pid AND e.capture_id=:cap
+          AND e.seq<=:max_seq
+          AND e.system='LTE' AND e.message='RRCConnectionReconfiguration'
+          AND p.path LIKE :nr_config_like
+      )
+      SELECT DISTINCT event_id,seq,path,value,value_converted
+      FROM (SELECT * FROM page_paths UNION ALL SELECT * FROM scg_paths) paths
+      ORDER BY seq,event_id,path
+    """, dict(
+        pid=pid, cap=cap, event_ids=event_ids, max_seq=max_seq,
+        mobility_like=_MOBILITY_PATH + '%',
+        meas_like=_MEAS_CONFIG_PATH + '%',
+        drb_add_like=_DRB_ADD_PATH + '%',
+        drb_release_like=_DRB_RELEASE_PATH + '%',
+        nr_config_like='%/nr-Config-r15/%',
+        scell_add_like='%/sCellToAddModList-r10%',
+        scell_release_like='%/sCellToReleaseList-r10%',
+    ))
+    tags = _derive_reconfiguration_tags(path_rows, event_ids)
+    for row in rows:
+        if row.get('event_id') in tags:
+            row['reconf_tags'] = tags[row['event_id']]
+    return rows
+
+
 def previous(rows,seq):
     index=bisect_left([r['seq'] for r in rows],seq)-1
     return rows[index] if index>=0 else None

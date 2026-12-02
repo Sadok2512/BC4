@@ -10,3 +10,7 @@
 - Metrics may publish a per-cell reference name only from an exact CHI ECI or
   a unique `(system, ARFCN, PCI)` match. Missing or ambiguous matches stay
   null; geographic and nearest-site fallbacks are forbidden.
+- Signaling `reconf_tags` come only from decoded ASN.1 `param_occurrence`
+  paths for that `RRCConnectionReconfiguration`. Enrich a response page with
+  one indexed batch query, never one query per row, and leave all other
+  messages at `null`.
