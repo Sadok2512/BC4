@@ -126,6 +126,9 @@ def build_map_points(
             "serving_site_name": reference["site_name"] if reference else None,
             "serving_cell_lat": reference["lat"] if reference else None,
             "serving_cell_lng": reference["lng"] if reference else None,
+            # CHI is an LTE serving-cell record.  Publish the stored RAT
+            # explicitly so the browser never has to infer it from ARFCN.
+            "serving_cell_system": "LTE" if reference else None,
             "serving_cell_source": (
                 "chi_previous_seq_cell_ref_exact" if reference else None
             ),

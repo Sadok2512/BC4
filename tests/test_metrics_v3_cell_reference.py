@@ -99,9 +99,10 @@ def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
     geo_sql = next(sql for sql, _ in db.calls if "positioned AS" in sql)
     assert "s.seq<=w.seq" in geo_sql
     assert "ST_DWithin" in geo_sql
-    assert "5000" in geo_sql
+    assert "10000" in geo_sql
     assert "ORDER BY s.seq DESC,s.id DESC LIMIT 1" in geo_sql
-    assert "HAVING COUNT(*)=1" in geo_sql
+    assert "r.system=7" in geo_sql
+    assert "ORDER BY pci_rank,distance_m,id" in geo_sql
     assert "timestamp" not in geo_sql.lower()
 
 
@@ -129,7 +130,7 @@ def test_table_cell_reference_normalizes_plmn_and_enodeb_eci_forms():
     assert "101897-1" in exact_params["ecis"]
 
 
-def test_table_cell_reference_uses_only_one_band_pci_candidate_within_5km():
+def test_table_cell_reference_uses_the_maps_probable_band_pci_geo_lookup():
     rows = [{"seq_first": 36, "cell_system": "LTE", "cell_arfcn": 3000,
              "cell_pci": 81, "_cell_ref_exact_eligible": False}]
     db = _Db([], [], [], geo=[{
@@ -140,7 +141,7 @@ def test_table_cell_reference_uses_only_one_band_pci_candidate_within_5km():
     _enrich_table_cell_references(db, "vega", "capture", rows)
 
     assert rows[0]["cell_name"] == "ORANGE-LOCAL-1"
-    assert rows[0]["cell_ref_confidence"] == "radio_band_pci_geo_unique"
+    assert rows[0]["cell_ref_confidence"] == "radio_band_pci_geo_probable"
     geo_sql, params = next(call for call in db.calls if "positioned AS" in call[0])
     assert params["bands"] == [2600]
     assert params["pcis"] == [81]

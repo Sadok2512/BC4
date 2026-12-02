@@ -8,6 +8,7 @@ from app.kpi.map_cell_links import (
     metric_serving_identity,
 )
 from app.kpi.probable_link_materialized import apply_materialized
+from app.schemas.metric_map import MetricMapPoint
 
 
 class _Result:
@@ -179,8 +180,19 @@ def test_scell_metric_link_uses_scell_identity_and_exposes_role():
         _RoleIdentityDb(), "project", "capture", [point], _ServingLookup()
     )
     assert point["serving_cell_role"] == "SCell 1"
+    assert point["serving_cell_system"] == "LTE"
     assert point["serving_cell_arfcn"] == 1300
     assert point["probable_serving_cell_ref_id"] == "cell-ref-195"
+
+
+def test_metric_map_contract_preserves_explicit_nr_serving_system():
+    point = MetricMapPoint(
+        seq=1, lat=48.0, lng=2.0, code="cell_rsrp@nr-type-0",
+        value=-95.0, t_rel_s=0.1, tooltip="NR PCell",
+        serving_cell_system="NR",
+    )
+
+    assert point.model_dump()["serving_cell_system"] == "NR"
 
 
 def test_live_links_follow_only_preceding_identity_in_same_second():
@@ -202,3 +214,4 @@ def test_live_links_follow_only_preceding_identity_in_same_second():
 
     assert point["probable_serving_cell_ref_id"] == "cell-ref-195"
     assert point["probable_serving_pci"] == 195
+    assert point["serving_cell_system"] == "LTE"

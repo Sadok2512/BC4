@@ -577,6 +577,9 @@ def enrich_probable_serving_links(
         point["probable_serving_distance_m"] = round(best_d, 1)
         point["probable_serving_band_mhz"] = band_mhz
         point["probable_serving_pci"] = pci
+        # This fallback reads the LTE PCell rows (cell_index=1003) above.
+        # The RAT is therefore source evidence, not an ARFCN inference.
+        point["serving_cell_system"] = "LTE"
         point["link_method"] = link_method
         point["confidence"] = "probable"
         point["probable_link_max_distance_m"] = PROBABLE_LINK_MAX_DISTANCE_M
@@ -664,6 +667,7 @@ def enrich_metric_role_serving_links(
         best, distance, _, method, _ = match
         point.update({
             "serving_cell_role": point["_cell_role"],
+            "serving_cell_system": "LTE",
             "serving_cell_arfcn": arfcn,
             "serving_cell_pci": pci,
             "probable_serving_cell_ref_id": best["id"],

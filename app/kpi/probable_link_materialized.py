@@ -58,6 +58,7 @@ def materialize_capture(db, project_id: str, capture_id: str) -> dict:
     serving_keys = (
         "serving_cell_ref_id", "serving_site_id", "serving_site_name",
         "serving_cell_lat", "serving_cell_lng", "serving_cell_source",
+        "serving_cell_system",
         "probable_serving_cell_ref_id", "probable_serving_site_id",
         "probable_serving_site_name", "probable_serving_cell_lat",
         "probable_serving_cell_lng", "probable_serving_distance_m",

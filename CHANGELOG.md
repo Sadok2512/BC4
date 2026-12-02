@@ -1,3 +1,13 @@
+## 0.138.2 (patch) — BC1 2026-12-02 — RAT serving explicite et noms probables alignés carte
+
+- Les points de carte publient `serving_cell_system` depuis la preuve de
+  cellule servante stockée (CHI/PCell), sans déduction par l'ARFCN ; le front
+  peut ainsi distinguer le style LTE du style NR SA.
+- Le nom de cellule du tableau reprend le lookup probable de la carte après
+  les preuves ECI et ARFCN+PCI : bande LTE 3GPP, PCI prioritaire et référence
+  la plus proche à 10 km maximum de la position précédente-ou-identique. La
+  confiance reste explicitement `radio_band_pci_geo_probable`.
+
 ## 0.138.1 (patch) — BC4 2026-12-02 — Résolution Orange des noms de cellule
 
 - Les ECI LTE issus de CHI et de `cell_ref` sont normalisés entre les formes

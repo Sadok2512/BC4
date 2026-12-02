@@ -166,9 +166,10 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
 
     An LTE serving row first uses the previous-or-same CHI ECI (exact/proven),
     then a globally unique physical ``(system, ARFCN, PCI)``.  LTE rows still
-    unresolved may use the standards-derived band plus PCI only when exactly
-    one reference lies within 5 km of the previous-or-same capture position.
-    This final path is a uniqueness proof, never a nearest-site ranking.
+    unresolved use the map's explicitly probable lookup: standards-derived
+    band, PCI-preferred, then the closest reference within 10 km of the
+    previous-or-same capture position.  The response labels this path
+    probable and never upgrades it to proof.
     """
     for row in rows:
         row['cell_name'] = None
@@ -285,21 +286,30 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
             ORDER BY s.seq DESC,s.id DESC LIMIT 1
           ) p ON TRUE
         ), matching AS (
-          SELECT w.row_key,r.id,r.source_cellule,r.site_name,r.sector
+          SELECT w.row_key,r.id,r.source_cellule,r.site_name,r.sector,
+                 CASE WHEN r.pci=w.pci THEN 0 ELSE 1 END AS pci_rank,
+                 ST_Distance(
+                   r.geom::geography,
+                   ST_SetSRID(ST_MakePoint(w.lon,w.lat),4326)::geography
+                 ) AS distance_m
           FROM positioned w
-          JOIN cell_ref r ON r.band_mhz=w.band_mhz AND r.pci=w.pci
+          JOIN cell_ref r ON r.system=7 AND r.band_mhz=w.band_mhz
           WHERE w.lat IS NOT NULL AND w.lon IS NOT NULL AND r.geom IS NOT NULL
             AND ST_DWithin(
               r.geom::geography,
               ST_SetSRID(ST_MakePoint(w.lon,w.lat),4326)::geography,
-              5000
+              10000
             )
+        ), ranked AS (
+          SELECT *,ROW_NUMBER() OVER (
+            PARTITION BY row_key ORDER BY pci_rank,distance_m,id
+          ) AS rank,
+          COUNT(*) OVER (PARTITION BY row_key) AS candidate_count
+          FROM matching
         )
-        SELECT row_key,MIN(source_cellule) AS source_cellule,
-               MIN(site_name) AS site_name,MIN(sector) AS sector,
-               COUNT(*)::int AS candidate_count
-        FROM matching GROUP BY row_key
-        HAVING COUNT(*)=1
+        SELECT row_key,id,source_cellule,site_name,sector,
+               distance_m,candidate_count::int
+        FROM ranked WHERE rank=1
         ORDER BY row_key
     """), {
         'pid': project_id, 'cap': capture_id,
@@ -316,7 +326,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
         row['cell_name'] = reference.get('source_cellule')
         row['cell_site_name'] = reference['site_name']
         row['cell_sector'] = reference['sector']
-        row['cell_ref_confidence'] = 'radio_band_pci_geo_unique'
+        row['cell_ref_confidence'] = 'radio_band_pci_geo_probable'
 
 CATEGORIES = {
  'radio_serving':'Radio serving', 'neighbours':'Neighbours', 'carrier_aggregation':'Carrier Aggregation',
