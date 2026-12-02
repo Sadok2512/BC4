@@ -1,0 +1,146 @@
+{
+  "projectId": "2cfcd76eafe7",
+  "captureId": "cbfd9cde65b5",
+  "requestedCapture": "e811c1c303df8563",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "coldOpen": {
+    "wallMs": 39095,
+    "zeroWithoutLoading": [],
+    "firstRowMs": 38719.80000001192,
+    "range": "1–100 of 23,972",
+    "savedMessageFunnel": {
+      "className": "sig-head-filter is-active",
+      "color": "oklch(0.55 0.19 258)"
+    }
+  },
+  "headerFilters": {
+    "message": {
+      "before": "1–100 of 29,820",
+      "after": "1–100 of 23,972",
+      "active": {
+        "className": "sig-head-filter is-active",
+        "color": "oklch(0.55 0.19 258)"
+      },
+      "restored": "1–100 of 29,820"
+    },
+    "layer": {
+      "before": "1–100 of 29,820",
+      "after": "1–100 of 27,758",
+      "active": {
+        "className": "sig-head-filter is-active",
+        "color": "oklch(0.55 0.19 258)"
+      },
+      "popover": {
+        "layers": [
+          "RRC LTE"
+        ],
+        "direction": "",
+        "technology": "",
+        "activeCount": "1"
+      },
+      "restored": "1–100 of 29,820"
+    },
+    "direction": {
+      "before": "1–100 of 29,820",
+      "after": "1–100 of 2,071",
+      "active": {
+        "className": "sig-head-filter is-active",
+        "color": "oklch(0.55 0.19 258)"
+      },
+      "popover": {
+        "layers": [
+          "RRC LTE",
+          "RRC NR",
+          "NAS",
+          "Événements Nemo",
+          "MAC-RACH"
+        ],
+        "direction": "UL",
+        "technology": "",
+        "activeCount": "1"
+      },
+      "restored": "1–100 of 29,820"
+    },
+    "technology": {
+      "before": "1–100 of 29,820",
+      "after": "1–100 of 28,031",
+      "active": {
+        "className": "sig-head-filter is-active",
+        "color": "oklch(0.55 0.19 258)"
+      },
+      "popover": {
+        "layers": [
+          "RRC LTE",
+          "RRC NR",
+          "NAS",
+          "Événements Nemo",
+          "MAC-RACH"
+        ],
+        "direction": "",
+        "technology": "LTE",
+        "activeCount": "1"
+      },
+      "restored": "1–100 of 29,820"
+    }
+  },
+  "colors": {
+    "25": {
+      "seq": "299",
+      "color": "rgba(219, 234, 254, 0.25)"
+    },
+    "100": {
+      "seq": "299",
+      "color": "#dbeafe"
+    },
+    "300": {
+      "seq": "299",
+      "color": "hsl(214 99% 55%)"
+    }
+  },
+  "pcch": {
+    "before": "1–100 of 29,820",
+    "treeOnOpen": 16,
+    "after": "1–100 of 5,848",
+    "visiblePagingRows": 0
+  },
+  "eventStream": {
+    "before": {
+      "x": 310,
+      "y": 1186,
+      "width": 1582,
+      "height": 560,
+      "right": 1892,
+      "bottom": 1746
+    },
+    "after": {
+      "x": 310,
+      "y": 511,
+      "width": 1582,
+      "height": 344.75,
+      "right": 1892,
+      "bottom": 855.75
+    }
+  },
+  "table": {
+    "shell": {
+      "x": 308,
+      "y": 126,
+      "width": 1596,
+      "height": 894,
+      "right": 1904,
+      "bottom": 1020
+    },
+    "scroll": {
+      "x": 308,
+      "y": 126,
+      "width": 1596,
+      "height": 894,
+      "right": 1904,
+      "bottom": 1020
+    },
+    "scrollClientWidth": 1596
+  }
+}
