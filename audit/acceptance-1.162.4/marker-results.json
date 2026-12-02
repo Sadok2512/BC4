@@ -1,0 +1,92 @@
+{
+  "projectId": "d0c3deab8928",
+  "captureId": "535554f4ad2b",
+  "code": "pdsch_bler@lte-type-0",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "steps": {
+    "version": true,
+    "headerMarkersBeforeMenu": 0,
+    "topMenu": [
+      "Histogram",
+      "Graph ✓",
+      "Table",
+      "Show metrics table",
+      "Style",
+      "Manage Series",
+      "Analysis",
+      "Markers",
+      "Reset zoom",
+      "Copy link",
+      "Close panel"
+    ],
+    "topSeparators": 3,
+    "consecutiveSeparators": 0,
+    "styleMenu": [
+      "Line ✓",
+      "Bars",
+      "Points"
+    ],
+    "styleLabels": [
+      "#1d4ed8",
+      "#0f766e",
+      "#b45309",
+      "#7c3aed",
+      "#be123c",
+      "#0369a1",
+      "#4d7c0f",
+      "#334155"
+    ],
+    "analysisMenu": [
+      "Histogram",
+      "CDF",
+      "Percentile",
+      "Histogram Settings"
+    ],
+    "afterTwo": {
+      "lines": 2,
+      "legend": [
+        "M1\n11:39:27.068",
+        "M2\n11:42:54.181"
+      ]
+    },
+    "markerMenuTwo": [
+      "M1\n134.091 s",
+      "M2\n341.204 s"
+    ],
+    "afterDeleteOne": {
+      "lines": 1,
+      "legend": [
+        "M2\n11:42:54.181"
+      ]
+    },
+    "afterClear": {
+      "lines": 0,
+      "legendCount": 0
+    },
+    "colorPressed": "true",
+    "beforeReload": {
+      "lines": 1,
+      "markerStorage": [
+        [
+          "bc4.markers.v1.d0c3deab8928.535554f4ad2b.accept1624",
+          "{\"nextColor\":\"#2563EB\",\"time\":[{\"id\":\"M1\",\"n\":1,\"t\":241.456,\"seq\":25385,\"color\":\"#2563EB\",\"owner\":\"pdsch_bler@lte-type-0\"}],\"rows\":[]}"
+        ]
+      ]
+    },
+    "afterReload": {
+      "lines": 1,
+      "legend": [
+        "M1\n11:41:14.433"
+      ],
+      "markerStorage": [
+        [
+          "bc4.markers.v1.d0c3deab8928.535554f4ad2b.accept1624",
+          "{\"nextColor\":\"#2563EB\",\"time\":[{\"id\":\"M1\",\"n\":1,\"t\":241.456,\"seq\":25385,\"color\":\"#2563EB\",\"owner\":\"pdsch_bler@lte-type-0\"}],\"rows\":[]}"
+        ]
+      ]
+    }
+  }
+}

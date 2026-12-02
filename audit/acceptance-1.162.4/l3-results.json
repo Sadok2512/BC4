@@ -1,0 +1,40 @@
+{
+  "projectId": "2cfcd76eafe7",
+  "captureId": "cbfd9cde65b5",
+  "seq": 323,
+  "row323": "323\t9.023\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t\nMeas config\n\tLTE\tConnected\t—\t—\t—\t32",
+  "tags323": [
+    "Meas config"
+  ],
+  "connectedByMessage": {
+    "count": 20,
+    "rows": [
+      "299\t8.902\tRRC LTE\t\nUL\tMeasurementReport\t—\tLTE\tConnected\t—\t—\t—\t29",
+      "307\t8.943\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\nho · 33 ms · ok\n\t\nHO inter-freq → PCI 243 / 3000\nDRB setup ×2\n\tLTE\tConnected\t—\t—\t—\t110",
+      "313\t8.976\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t2",
+      "323\t9.023\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t\nMeas config\n\tLTE\tConnected\t—\t—\t—\t32",
+      "324\t9.024\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t2",
+      "326\t9.043\tRRC LTE\t\nDL\tUECapabilityEnquiry\t—\tLTE\tConnected\t—\t—\t—\t24",
+      "327\t9.043\tRRC LTE\t\nUL\tUECapabilityInformation\t—\tLTE\tConnected\t—\t—\t—\t1813",
+      "330\t9.044\tRRC LTE\t\nDL\tUECapabilityEnquiry\t—\tLTE\tConnected\t—\t—\t—\t20",
+      "332\t9.050\tRRC LTE\t\nUL\tUECapabilityInformation\t—\tLTE\tConnected\t—\t—\t—\t738",
+      "334\t9.051\tRRC LTE\t\nDL\tUECapabilityEnquiry\t—\tLTE\tConnected\t—\t—\t—\t20",
+      "335\t9.058\tRRC LTE\t\nUL\tUECapabilityInformation\t—\tLTE\tConnected\t—\t—\t—\t823",
+      "338\t9.081\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t\nMeas config\n\tLTE\tConnected\t—\t—\t—\t174",
+      "341\t9.094\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t2",
+      "346\t9.217\tRRC LTE\t\nUL\tMeasurementReport\t—\tLTE\tConnected\t—\t—\t—\t14",
+      "366\t9.268\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\nho · 24 ms · ok\n\t\nHO inter-freq → PCI 243 / 3000\nMeas config\nDRB setup ×2\n\tLTE\tConnected\t—\t—\t—\t860",
+      "379\t9.292\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t5",
+      "426\t10.125\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t—\tLTE\tConnected\t—\t—\t—\t96",
+      "433\t10.136\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t5",
+      "497\t12.045\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t—\tLTE\tConnected\t—\t—\t—\t47",
+      "503\t12.056\tRRC LTE\t\nUL\tRRCConnectionReconfigurationComplete\t—\tLTE\tConnected\t—\t—\t—\t5"
+    ]
+  },
+  "visibleTagRows": [
+    "307\t8.943\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\nho · 33 ms · ok\n\t\nHO inter-freq → PCI 243 / 3000\nDRB setup ×2\n\tLTE\tConnected\t—\t—\t—\t110",
+    "323\t9.023\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t\nMeas config\n\tLTE\tConnected\t—\t—\t—\t32",
+    "338\t9.081\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\t\nMeas config\n\tLTE\tConnected\t—\t—\t—\t174",
+    "366\t9.268\tRRC LTE\t\nDL\tRRCConnectionReconfiguration\nho · 24 ms · ok\n\t\nHO inter-freq → PCI 243 / 3000\nMeas config\nDRB setup ×2\n\tLTE\tConnected\t—\t—\t—\t860"
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "projectId": "d0c3deab8928",
+  "captureId": "535554f4ad2b",
+  "steps": {
+    "gridInitial": {
+      "legacySpan": "8",
+      "layoutSelectorCount": 0,
+      "shells": [
+        {
+          "id": "metric-panel:graph1620",
+          "span": "8",
+          "rect": {
+            "x": 310,
+            "y": 774,
+            "w": 1052,
+            "h": 420
+          }
+        },
+        {
+          "id": "metric-panel:map1620",
+          "span": "4",
+          "rect": {
+            "x": 1370,
+            "y": 774,
+            "w": 522,
+            "h": 420
+          }
+        },
+        {
+          "id": "metrics-table",
+          "span": "12",
+          "rect": {
+            "x": 310,
+            "y": 1202,
+            "w": 738.8125,
+            "h": 785
+          }
+        },
+        {
+          "id": "signaling:l3-accept-1623",
+          "span": "12",
+          "rect": {
+            "x": 310,
+            "y": 126,
+            "w": 1582,
+            "h": 640
+          }
+        }
+      ]
+    },
+    "snap": {
+      "3": "3",
+      "4": "4",
+      "6": "6",
+      "8": "8",
+      "9": "9",
+      "12": "12"
+    },
+    "minWidth": [
+      {
+        "viewport": 1000,
+        "workspaceClientWidth": 720,
+        "span": "6"
+      },
+      {
+        "viewport": 650,
+        "workspaceClientWidth": 621,
+        "span": "12"
+      }
+    ],
+    "noFullscreen": {
+      "graph": 0,
+      "map": 0,
+      "mapLevels": 0,
+      "fullscreenElement": true
+    },
+    "tableEnlarge": {
+      "before": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 56,
+          "right": 1920,
+          "bottom": 56
+        },
+        "tabs": {
+          "x": 16,
+          "y": 1028,
+          "width": 1888,
+          "height": 38,
+          "right": 1904,
+          "bottom": 1066
+        },
+        "analysis": {
+          "x": 475.59375,
+          "y": 126,
+          "width": 1428.40625,
+          "height": 894,
+          "right": 1904,
+          "bottom": 1020
+        },
+        "table": {
+          "x": 477.59375,
+          "y": 1202,
+          "width": 738.8125,
+          "height": 785,
+          "right": 1216.40625,
+          "bottom": 1987
+        },
+        "tableScrollHeight": 719
+      },
+      "after": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 56,
+          "right": 1920,
+          "bottom": 56
+        },
+        "tabs": {
+          "x": 16,
+          "y": 1028,
+          "width": 1888,
+          "height": 38,
+          "right": 1904,
+          "bottom": 1066
+        },
+        "analysis": {
+          "x": 475.59375,
+          "y": 126,
+          "width": 1428.40625,
+          "height": 894,
+          "right": 1904,
+          "bottom": 1020
+        },
+        "table": {
+          "x": 475.59375,
+          "y": 126,
+          "width": 738.8125,
+          "height": 894,
+          "right": 1214.40625,
+          "bottom": 1020
+        },
+        "tableScrollHeight": 828
+      },
+      "fullscreenNull": true,
+      "escape": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 56,
+          "right": 1920,
+          "bottom": 56
+        },
+        "tabs": {
+          "x": 16,
+          "y": 1028,
+          "width": 1888,
+          "height": 38,
+          "right": 1904,
+          "bottom": 1066
+        },
+        "analysis": {
+          "x": 475.59375,
+          "y": 126,
+          "width": 1428.40625,
+          "height": 894,
+          "right": 1904,
+          "bottom": 1020
+        },
+        "table": {
+          "x": 477.59375,
+          "y": 1202,
+          "width": 738.8125,
+          "height": 785,
+          "right": 1216.40625,
+          "bottom": 1987
+        },
+        "tableScrollHeight": 719
+      },
+      "restoreLabel": "Restore panel size",
+      "menuRestore": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 56,
+          "right": 1920,
+          "bottom": 56
+        },
+        "tabs": {
+          "x": 16,
+          "y": 1028,
+          "width": 1888,
+          "height": 38,
+          "right": 1904,
+          "bottom": 1066
+        },
+        "analysis": {
+          "x": 475.59375,
+          "y": 126,
+          "width": 1428.40625,
+          "height": 894,
+          "right": 1904,
+          "bottom": 1020
+        },
+        "table": {
+          "x": 477.59375,
+          "y": 554,
+          "width": 738.8125,
+          "height": 785,
+          "right": 1216.40625,
+          "bottom": 1339
+        },
+        "tableScrollHeight": 719
+      }
+    },
+    "l3": {
+      "selectedRow": null,
+      "connectedDashed": 0,
+      "infoTexts": []
+    }
+  }
+}

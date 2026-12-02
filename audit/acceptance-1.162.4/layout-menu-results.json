@@ -1,0 +1,214 @@
+{
+  "projectId": "d0c3deab8928",
+  "captureId": "535554f4ad2b",
+  "mapMenu": [
+    "Paramètres",
+    "Open Map in a new tab",
+    "Copy link",
+    "Fermer"
+  ],
+  "tableMenu": [
+    "Time",
+    "Cell",
+    "Time UTC",
+    "Task",
+    "Latitude",
+    "Longitude",
+    "Export CSV",
+    "Enlarge in the work area",
+    "Close panel"
+  ],
+  "mapRailButtons": [
+    {
+      "text": "",
+      "aria": "Drag to exchange panel position",
+      "title": "Drag to exchange panel position"
+    },
+    {
+      "text": "",
+      "aria": "LTE_RSRP_SERVING_PCELL · actions",
+      "title": "LTE_RSRP_SERVING_PCELL · actions"
+    },
+    {
+      "text": "",
+      "aria": "Show layers",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "More filters",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Legend",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Search the map",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Search the map",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Open Map in a new tab",
+      "title": "Open Map in a new tab"
+    },
+    {
+      "text": "",
+      "aria": "Map settings",
+      "title": "Map settings"
+    },
+    {
+      "text": "",
+      "aria": "Zoom in",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Zoom out",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Center on route",
+      "title": "Center on route"
+    },
+    {
+      "text": "",
+      "aria": "Measure distance",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Measure area",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "Basemap",
+      "title": null
+    }
+  ],
+  "mapRailClicks": [
+    {
+      "label": "Show layers",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "More filters",
+      "found": false
+    },
+    {
+      "label": "Legend",
+      "found": false
+    },
+    {
+      "label": "Search the map",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Map settings",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Zoom in",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Zoom out",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Center on route",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Measure distance",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Measure area",
+      "found": true,
+      "fullscreenNull": true
+    },
+    {
+      "label": "Basemap",
+      "found": true,
+      "fullscreenNull": true
+    }
+  ],
+  "beforeOrder": [
+    {
+      "id": "metric-panel:draggraph",
+      "order": "0",
+      "span": "6"
+    },
+    {
+      "id": "metric-panel:dragmap",
+      "order": "1",
+      "span": "6"
+    },
+    {
+      "id": "metrics-table",
+      "order": "2",
+      "span": "12"
+    }
+  ],
+  "afterOrder": [
+    {
+      "id": "metric-panel:draggraph",
+      "order": "1",
+      "span": "6"
+    },
+    {
+      "id": "metric-panel:dragmap",
+      "order": "0",
+      "span": "6"
+    },
+    {
+      "id": "metrics-table",
+      "order": "2",
+      "span": "12"
+    }
+  ],
+  "savedLayout": {
+    "order": [
+      "metric-panel:dragmap",
+      "metric-panel:draggraph",
+      "metrics-table"
+    ],
+    "span": {},
+    "span12": {
+      "metric-panel:draggraph": 6,
+      "metric-panel:dragmap": 6,
+      "metrics-table": 12
+    },
+    "height": {},
+    "collapsed": {},
+    "titles": {},
+    "syncTime": false
+  },
+  "animations": [
+    {
+      "cls": "kpi-panel-shell kpi-panel-enter",
+      "duration": 200
+    },
+    {
+      "cls": "kpi-panel-shell kpi-panel-enter",
+      "duration": 200
+    }
+  ]
+}
