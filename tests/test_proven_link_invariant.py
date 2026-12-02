@@ -145,6 +145,27 @@ def test_materialized_cache_does_not_borrow_pcell_for_cross_event_metric():
     assert not any("WITH targets AS" in sql for sql, _ in db.calls)
 
 
+def test_legacy_materialized_lte_serving_link_publishes_its_stored_rat():
+    payload = {
+        "serving_link": {
+            "probable_serving_cell_ref_id": "lte-cell",
+            "probable_serving_cell_lat": 50.0,
+            "probable_serving_cell_lng": 3.0,
+        },
+        "neighbour_links": [],
+        "nr_anchor_link": None,
+    }
+    db = _MaterializedDb("ref-v1", ({
+        "seq": 1,
+        "link_payload": orjson.dumps(payload).decode(),
+    },))
+    point = {"seq": 1, "lat": 50.0, "lng": 3.0}
+
+    assert apply_materialized(db, "project", "capture", [point]) is True
+
+    assert point["serving_cell_system"] == "LTE"
+
+
 def test_mac_roles_map_to_their_own_cellmeas_identity_enum():
     assert metric_serving_identity({
         "event": "MACRATE", "cell_type_filter": {"system": 7, "raw_cell_type": 0}

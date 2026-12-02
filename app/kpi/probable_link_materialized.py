@@ -135,6 +135,12 @@ def apply_materialized(db, project_id: str, capture_id: str, points: list[dict])
             continue
         if not point.get("serving_cell_ref_id") and stored["serving_link"]:
             point.update(stored["serving_link"])
+            # Every materialized serving fallback is produced by
+            # enrich_probable_serving_links, whose source query is explicitly
+            # the LTE PCell (cell_index=1003). Older cache rows predate the
+            # field, but the stored source evidence is unchanged.
+            if point.get("probable_serving_cell_ref_id"):
+                point.setdefault("serving_cell_system", "LTE")
         proven = {
             (link["system"], link["arfcn"], link.get("pci"), link["cell_type"])
             for link in point.get("neighbour_links", [])
