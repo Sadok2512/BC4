@@ -32,6 +32,7 @@ class TableRow(BaseModel):
     cell_label:str|None=None;cell_system:Literal['LTE','NR']|None=None
     cell_pci:float|None=None;cell_arfcn:float|None=None
     cell_internal_index:int|None=None
+    cell_name:str|None=None
     cell_site_name:str|None=None;cell_sector:str|None=None
     cell_ref_confidence:str|None=None
     reason:str|None=None

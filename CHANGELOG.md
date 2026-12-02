@@ -1,3 +1,11 @@
+## 0.137.3 (patch) — BC4 2026-12-02 — Nom de cellule référentiel prouvé
+
+- L'import `cell_ref` conserve désormais le nom Huawei par cellule
+  `source_cellule`, présent dans le CSV source mais auparavant ignoré.
+- Metrics v3 publie `cell_name` uniquement pour les correspondances déjà
+  prouvées (`chi_eci_exact` ou `radio_arfcn_pci_unique`). Une référence
+  absente ou radio ambiguë reste `null`; aucun repli géographique n'est ajouté.
+
 ## 0.137.2 (patch) — BC4 2026-12-02 — Arbre Paging RRC sans fuite d'identité
 
 - Le canal LTE `PCCH` et les messages `Paging` sont décodés au lieu d'être

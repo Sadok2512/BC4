@@ -54,17 +54,21 @@ def test_table_cell_reference_prefers_exact_chi_then_unique_radio_identity():
     ]
     db = _Db(
         [{"seq": 10, "eci": "4312895"}],
-        [{"eci": "4312895", "id": "lte", "site_name": "Vega LTE",
+        [{"eci": "4312895", "id": "lte", "source_cellule": "Vega LTE cell",
+          "site_name": "Vega LTE",
           "sector": "2", "pci": 349, "earfcn": 1675}],
         [{"system": 9, "arfcn": 643392, "pci": 85,
-          "site_name": "Vega NR", "sector": "1", "candidate_count": 1}],
+          "source_cellule": "Vega NR cell", "site_name": "Vega NR",
+          "sector": "1", "candidate_count": 1}],
     )
 
     _enrich_table_cell_references(db, "vega", "capture", rows)
 
+    assert rows[0]["cell_name"] == "Vega LTE cell"
     assert rows[0]["cell_site_name"] == "Vega LTE"
     assert rows[0]["cell_sector"] == "2"
     assert rows[0]["cell_ref_confidence"] == "chi_eci_exact"
+    assert rows[1]["cell_name"] == "Vega NR cell"
     assert rows[1]["cell_site_name"] == "Vega NR"
     assert rows[1]["cell_ref_confidence"] == "radio_arfcn_pci_unique"
     assert all("_cell_ref_exact_eligible" not in row for row in rows)
@@ -79,6 +83,7 @@ def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
     _enrich_table_cell_references(db, "vega", "capture", rows)
 
     assert rows[0]["cell_site_name"] is None
+    assert rows[0]["cell_name"] is None
     assert rows[0]["cell_sector"] is None
     assert rows[0]["cell_ref_confidence"] is None
     sql = next(sql for sql, _ in db.calls if "WITH wanted AS" in sql)

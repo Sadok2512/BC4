@@ -41,7 +41,7 @@ def _documentation_urls(environment: str) -> dict[str, str | None]:
 
 app = FastAPI(
     title="bc4-back",
-    version="0.137.2",
+    version="0.137.3",
     **_documentation_urls(settings.env),
 )
 

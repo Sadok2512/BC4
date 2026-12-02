@@ -118,6 +118,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
     position, distance or nearest-site ranking participates in this join.
     """
     for row in rows:
+        row['cell_name'] = None
         row['cell_site_name'] = None
         row['cell_sector'] = None
         row['cell_ref_confidence'] = None
@@ -155,7 +156,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
     if ecis:
         # metrics_map uses the final id in this same deterministic ordering.
         for item in db.execute(text("""
-            SELECT eci,id,site_name,sector,pci,earfcn
+            SELECT eci,id,source_cellule,site_name,sector,pci,earfcn
             FROM cell_ref WHERE eci=ANY(:ecis)
             ORDER BY eci,id
         """), {'ecis': ecis}).mappings():
@@ -171,6 +172,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
             chi_index += 1
         reference = exact_refs.get(previous['eci']) if previous else None
         if row.pop('_cell_ref_exact_eligible', False) and reference is not None:
+            row['cell_name'] = reference.get('source_cellule')
             row['cell_site_name'] = reference['site_name']
             row['cell_sector'] = reference['sector']
             row['cell_ref_confidence'] = 'chi_eci_exact'
@@ -187,6 +189,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
         reference = unique_refs.get((system, arfcn, pci))
         if reference is None:
             continue
+        row['cell_name'] = reference.get('source_cellule')
         row['cell_site_name'] = reference['site_name']
         row['cell_sector'] = reference['sector']
         row['cell_ref_confidence'] = 'radio_arfcn_pci_unique'

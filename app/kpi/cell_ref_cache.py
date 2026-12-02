@@ -67,15 +67,16 @@ def unique_cell_references(db, wanted) -> dict[tuple[int, int, int], dict]:
                     CAST(:pcis AS integer[])
                   ) AS w(system,arfcn,pci)
                 ), matching AS (
-                  SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
+                  SELECT w.system,w.arfcn,w.pci,r.id,r.source_cellule,r.site_name,r.sector
                   FROM wanted w JOIN cell_ref r
                     ON w.system=7 AND r.earfcn=w.arfcn AND r.pci=w.pci
                   UNION ALL
-                  SELECT w.system,w.arfcn,w.pci,r.id,r.site_name,r.sector
+                  SELECT w.system,w.arfcn,w.pci,r.id,r.source_cellule,r.site_name,r.sector
                   FROM wanted w JOIN cell_ref r
                     ON w.system=9 AND r.nr_arfcn=w.arfcn AND r.pci=w.pci
                 )
-                SELECT system,arfcn,pci,MIN(site_name) AS site_name,
+                SELECT system,arfcn,pci,MIN(source_cellule) AS source_cellule,
+                       MIN(site_name) AS site_name,
                        MIN(sector) AS sector,COUNT(*)::int AS candidate_count
                 FROM matching GROUP BY system,arfcn,pci
                 HAVING COUNT(*)=1

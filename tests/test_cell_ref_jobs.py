@@ -11,12 +11,12 @@ from app.services import cell_ref_jobs
 HEADER = (
     "id,snapshot_date,rat,vendor,sac_ci_eci,nci,enodebid,pci,band,techno,"
     "earfcn,azimuth,tilt,height,coverage,cell_class,etat_fonctionnement,"
-    "nom_upr,nom_dr,plaque_site,id_site,site_name,sector,cell_op_leader,"
+    "nom_upr,nom_dr,plaque_site,id_site,site_name,source_cellule,sector,cell_op_leader,"
     "cat_arcep_code,longitude,latitude\n"
 )
 ROW = (
     "job-cell,2026-10-01,4G,Ericsson,41000001,,10001,21,LTE800,LTE,6400,"
-    "120,2,30,outdoor,macro,OPERATIONAL,UPR-A,DR-IDF,Paris,SITE-01,Paris,"
+    "120,2,30,outdoor,macro,OPERATIONAL,UPR-A,DR-IDF,Paris,SITE-01,Paris,Paris_CELL_1,"
     "1,Orange,01/ Top15,2.3350,48.8700\n"
 )
 
@@ -48,6 +48,9 @@ def test_queued_upload_is_processed_and_updates_history(clean_reference_tables):
         assert job["rows_read"] == 1
         assert job["rows_loaded"] == 1
         assert job["report"]["rows_loaded"] == 1
+        assert db.execute(text(
+            "SELECT source_cellule FROM cell_ref WHERE id='job-cell'"
+        )).scalar_one() == "Paris_CELL_1"
 
 
 def test_invalid_csv_becomes_failed_job_with_clear_reason(clean_reference_tables):

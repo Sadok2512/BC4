@@ -220,7 +220,7 @@ def ingest_csv_stream(
         "pci", "band_src", "band_3gpp", "techno", "band_mhz", "earfcn",
         "nr_arfcn", "azimuth",
         "tilt", "height", "coverage", "cell_class", "etat", "dor", "dr",
-        "plaque", "site_id", "site_name", "sector", "cell_op_leader",
+        "plaque", "site_id", "site_name", "source_cellule", "sector", "cell_op_leader",
         "arcep_zone", "lng", "lat", "reference_import_id",
     )
 
@@ -251,6 +251,7 @@ def ingest_csv_stream(
             plaque         text,
             site_id        text,
             site_name      text,
+            source_cellule text,
             sector         text,
             cell_op_leader text,
             arcep_zone     text,
@@ -266,7 +267,7 @@ def ingest_csv_stream(
             band_src, band_3gpp, techno, band_mhz, earfcn, nr_arfcn,
             azimuth, tilt, height,
             coverage, cell_class, etat, dor, dr, plaque, site_id,
-            site_name, sector, cell_op_leader, arcep_zone, geom,
+            site_name, source_cellule, sector, cell_op_leader, arcep_zone, geom,
             reference_import_id
         )
         SELECT
@@ -274,7 +275,7 @@ def ingest_csv_stream(
             band_src, band_3gpp, techno, band_mhz, earfcn, nr_arfcn,
             azimuth, tilt, height,
             coverage, cell_class, etat, dor, dr, plaque, site_id,
-            site_name, sector, cell_op_leader, arcep_zone,
+            site_name, source_cellule, sector, cell_op_leader, arcep_zone,
             ST_SetSRID(ST_MakePoint(lng, lat), 4326),
             reference_import_id
         FROM cell_ref_stg
@@ -303,6 +304,7 @@ def ingest_csv_stream(
             plaque = EXCLUDED.plaque,
             site_id = EXCLUDED.site_id,
             site_name = EXCLUDED.site_name,
+            source_cellule = EXCLUDED.source_cellule,
             sector = EXCLUDED.sector,
             cell_op_leader = EXCLUDED.cell_op_leader,
             arcep_zone = EXCLUDED.arcep_zone,
@@ -397,6 +399,7 @@ def ingest_csv_stream(
                 "plaque": _s(row.get("plaque_site")),
                 "site_id": _s(row.get("id_site")),
                 "site_name": _s(row.get("site_name")),
+                "source_cellule": _s(row.get("source_cellule")),
                 "sector": _s(row.get("sector")),
                 "cell_op_leader": _s(row.get("cell_op_leader")),
                 "arcep_zone": arcep_zone,
