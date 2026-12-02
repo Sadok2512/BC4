@@ -72,9 +72,10 @@ _CHOICE_EMIT_VALUE: set[str] = {
     "gapOffset",
 }
 
-# Messages à SKIP (Paging LTE : contient uniquement des identités d'abonné ;
-# NAS : hors scope RRC, chiffré de bout en bout).
-SKIP_MSG: set[str] = {"Paging"}
+# No RRC message is skipped before decoding.  Identity-bearing leaves are
+# classified after the ASN.1 walk and redacted at the API boundary; skipping
+# Paging here used to hide its non-identity fields as well.
+SKIP_MSG: set[str] = set()
 
 
 # ---------------------------------------------------------------------------
@@ -109,17 +110,23 @@ def band_from_earfcn(earfcn: Any) -> str | None:
 # - l'émission des BIT STRING courts en binaire (`0b…`), des BIT STRING
 #   longs en `bits(n)`, et des champs à valeur `None` comme `"présent"`.
 # ---------------------------------------------------------------------------
-def walk(v: Any, path: list[str], out: list[tuple[list[str], Any]]) -> None:
+def walk(
+    v: Any,
+    path: list[str],
+    out: list[tuple[list[str], Any]],
+    *,
+    include_sensitive: bool = False,
+) -> None:
     if isinstance(v, dict):
         for k, x in v.items():
             if k in DROP:
-                walk(x, path, out)
-            elif not DENY.search(k):
-                walk(x, path + [k], out)
+                walk(x, path, out, include_sensitive=include_sensitive)
+            elif include_sensitive or not DENY.search(k):
+                walk(x, path + [k], out, include_sensitive=include_sensitive)
     elif isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], str):
         if v[0] in DROP:
-            walk(v[1], path, out)
-        elif not DENY.search(v[0]):
+            walk(v[1], path, out, include_sensitive=include_sensitive)
+        elif include_sensitive or not DENY.search(v[0]):
             if v[1] is None:
                 out.append((path, v[0]))
             else:
@@ -132,7 +139,7 @@ def walk(v: Any, path: list[str], out: list[tuple[list[str], Any]]) -> None:
                 # param_key (côté enrich_v2).
                 if path and path[-1] in _CHOICE_EMIT_VALUE:
                     out.append((path, v[0]))
-                walk(v[1], path + [v[0]], out)
+                walk(v[1], path + [v[0]], out, include_sensitive=include_sensitive)
     elif isinstance(v, list):
         # 0.42.0 — PLMN MCC/MNC = SEQUENCE SIZE (3) OF MCC-MNC-Digit.
         # Pycrate renvoie une liste d'entiers 0..9 ; on la concatène en
@@ -150,11 +157,13 @@ def walk(v: Any, path: list[str], out: list[tuple[list[str], Any]]) -> None:
         is_struct_list = any(isinstance(x, (dict, tuple)) for x in v)
         if is_struct_list:
             for i, x in enumerate(v):
-                walk(x, path + [f"[{i}]"], out)
+                walk(x, path + [f"[{i}]"], out, include_sensitive=include_sensitive)
         else:
             for x in v:
-                walk(x, path, out)
+                walk(x, path, out, include_sensitive=include_sensitive)
     elif isinstance(v, (bytes, bytearray)):
+        if include_sensitive and path:
+            out.append((path, "<opaque>"))
         return
     elif isinstance(v, tuple):
         # BIT STRING pycrate = (val:int, len:int).
@@ -198,6 +207,7 @@ def _lte_pdu_table() -> dict:
     table = {
         ("BCCH-BCH", "2"): D.BCCH_BCH_Message,
         ("BCCH-SCH", "2"): D.BCCH_DL_SCH_Message,
+        ("PCCH", "2"): D.PCCH_Message,
         ("CCCH", "2"): D.DL_CCCH_Message,
         ("CCCH", "1"): D.UL_CCCH_Message,
         ("DCCH", "2"): D.DL_DCCH_Message,

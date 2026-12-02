@@ -1,3 +1,11 @@
+## 0.137.2 (patch) — BC4 2026-12-02 — Arbre Paging RRC sans fuite d'identité
+
+- Le canal LTE `PCCH` et les messages `Paging` sont décodés au lieu d'être
+  ignorés avant l'analyse ASN.1.
+- `signaling/details` conserve chaque chemin RRC décodé et remplace uniquement
+  la valeur des champs classés identifiants ou sensibles par `<redacted>`.
+  L'hexadécimal reste masqué dès qu'une identité est présente.
+
 ## 0.137.1 (patch) — BC4 2026-12-01 — Identité exacte par métrique latest
 
 - `GET /metrics/latest` conserve une unique requête SQL LATERAL de localisation, puis construit chaque item par le chemin table mono-code afin que séquence, temps, PCI, ARFCN, système et référence appartiennent tous au code demandé.

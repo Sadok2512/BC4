@@ -12,7 +12,8 @@ from sqlalchemy import text
 from fastapi import HTTPException
 from app.routes.metrics import clock
 from app.routes.tasks import project
-from app.dict.decode import DENY, resolve_pdu
+from app.dict.decode import DENY, resolve_pdu, walk
+from app.dict.enrich_v2 import enrich as enrich_parameter
 from .procedures import reconstruct, RULES
 from .capture_cache import capture_stamp
 
@@ -325,18 +326,49 @@ def details(db,pid,cap,seq):
     if events and events[0]['event_code']=='RRCSM':
         event=events[0]
         ps=query(db,'SELECT path,value,param_key,is_identifier FROM param_occurrence WHERE project_id=:pid AND stg_event_id=:id ORDER BY id',dict(pid=pid,id=event['id']))
-        parameters=[dict(path=p['path'],value=p['value'],param_key=p['param_key']) for p in ps if (not p['is_identifier'] or SAFE_PROTOCOL_IDENTIFIER.search(p['path'])) and not DENY.search(p['path']) and not SENSITIVE.search(p['path'])]
         with PDU_LOCK:
             try:
                 pdu=resolve_pdu(event['system'],event['channel'],event['direction'],event['message'])
                 if pdu is not None and event['payload_hex']:
                     pdu.from_uper(bytes.fromhex(event['payload_hex']))
                     decoded_value=pdu.get_val()
+                    flattened=[]
+                    walk(decoded_value,[],flattened,include_sensitive=True)
+                    parameters=[]
+                    for parts,value in flattened:
+                        if not parts:continue
+                        path='/'.join(parts)
+                        metadata=enrich_parameter(path,event['message'])
+                        redact=(
+                            (metadata['is_identifier'] and not SAFE_PROTOCOL_IDENTIFIER.search(path))
+                            or bool(DENY.search(path))
+                            or bool(SENSITIVE.search(path))
+                        )
+                        parameters.append(dict(
+                            path=path,
+                            value='<redacted>' if redact else str(value),
+                            param_key=metadata['param_key'],
+                            redacted_reason='identity_field' if redact else None,
+                        ))
                     if contains_identity(decoded_value):reason='Identité ou conteneur sensible présent : hexadécimal masqué.'
                     elif contains_opaque(decoded_value):reason='Conteneur ASN.1 opaque présent : hexadécimal masqué, champs décodés affichés.'
                     else:hex_value=event['payload_hex'];reason=None
             except Exception:
                 reason='Décodage incomplet : absence d’identité non certifiée, hexadécimal masqué.'
+        # Legacy/unsupported PDU fallback: preserve the old persisted rows but
+        # never drop their paths.  Only the value is redacted.
+        if not parameters and ps:
+            parameters=[]
+            for p in ps:
+                redact=(
+                    (p['is_identifier'] and not SAFE_PROTOCOL_IDENTIFIER.search(p['path']))
+                    or bool(DENY.search(p['path']))
+                    or bool(SENSITIVE.search(p['path']))
+                )
+                parameters.append(dict(
+                    path=p['path'],value='<redacted>' if redact else p['value'],
+                    param_key=p['param_key'],redacted_reason='identity_field' if redact else None,
+                ))
     elif events and events[0]['event_code']=='L3SM':
         # 0.72.0 — NAS sanitized decode via pycrate. Allowlist safe IE,
         # denylist identité + crypto. P0 CLAUDE.md : jamais imsi/imei/
