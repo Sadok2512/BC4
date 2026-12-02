@@ -1,3 +1,15 @@
+## 0.138.1 (patch) — BC4 2026-12-02 — Résolution Orange des noms de cellule
+
+- Les ECI LTE issus de CHI et de `cell_ref` sont normalisés entre les formes
+  décimale, préfixée par le PLMN et `eNB-cell`; une égalité conserve la preuve
+  `chi_eci_exact`.
+- Après l'identité ARFCN+PCI globale, une ligne LTE peut être associée par la
+  bande 3GPP de son EARFCN et son PCI uniquement si exactement une référence
+  se trouve à 5 km ou moins de la dernière position GPS à la même séquence ou
+  avant. Il n'existe aucun classement par proximité et toute ambiguïté reste
+  `null`; la confiance publiée est `radio_band_pci_geo_unique`.
+- Un index partiel `(band_mhz,pci)` couvre cette preuve géographique.
+
 ## 0.138.0 (minor) — BC4 2026-12-02 — Contenu des reconfigurations RRC
 
 - Les lignes `RRCConnectionReconfiguration` de la liste Signaling publient

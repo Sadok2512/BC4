@@ -1,7 +1,10 @@
 from copy import deepcopy
 
 from app.kpi.cell_ref_cache import invalidate_cell_reference_cache
-from app.kpi.metrics_v3 import _enrich_table_cell_references
+from app.kpi.metrics_v3 import (
+    _enrich_table_cell_references,
+    _normalize_lte_eci,
+)
 
 
 class _Result:
@@ -19,10 +22,11 @@ class _Result:
 
 
 class _Db:
-    def __init__(self, chi, exact, unique, generation="ref-fixture"):
+    def __init__(self, chi, exact, unique, generation="ref-fixture", geo=None):
         self.chi = chi
         self.exact = exact
         self.unique = unique
+        self.geo = geo or []
         self.generation = generation
         self.calls = []
 
@@ -35,6 +39,10 @@ class _Db:
                 "id": self.generation, "rows_loaded": 1,
                 "rows_rejected": 0, "snapshot_date": "2026-12-01",
             }])
+        if "SELECT operators_plmn FROM projects" in sql:
+            return _Result([{"operators_plmn": {"20801": 1}}])
+        if "positioned AS" in sql:
+            return _Result(self.geo)
         if "FROM stg_event_raw" in sql:
             return _Result(self.chi)
         if "WHERE eci=ANY" in sql:
@@ -88,8 +96,55 @@ def test_table_cell_reference_never_guesses_an_ambiguous_or_missing_cell():
     assert rows[0]["cell_ref_confidence"] is None
     sql = next(sql for sql, _ in db.calls if "WITH wanted AS" in sql)
     assert "HAVING COUNT(*)=1" in sql
-    assert "distance" not in sql.lower()
-    assert "nearest" not in sql.lower()
+    geo_sql = next(sql for sql, _ in db.calls if "positioned AS" in sql)
+    assert "s.seq<=w.seq" in geo_sql
+    assert "ST_DWithin" in geo_sql
+    assert "5000" in geo_sql
+    assert "ORDER BY s.seq DESC,s.id DESC LIMIT 1" in geo_sql
+    assert "HAVING COUNT(*)=1" in geo_sql
+    assert "timestamp" not in geo_sql.lower()
+
+
+def test_table_cell_reference_normalizes_plmn_and_enodeb_eci_forms():
+    assert _normalize_lte_eci("20801-26085633") == "26085633"
+    assert _normalize_lte_eci("101897-1") == "26085633"
+    assert _normalize_lte_eci("101897_1") == "26085633"
+    rows = [{"seq_first": 20, "cell_system": "LTE", "cell_arfcn": 3000,
+             "cell_pci": 243, "_cell_ref_exact_eligible": True}]
+    db = _Db(
+        [{"seq": 10, "eci": "26085633"}],
+        [{"eci": "20801-26085633", "id": "orange", "source_cellule": "CELL-1",
+          "site_name": "Orange site", "sector": "1", "pci": 243,
+          "earfcn": 3000}],
+        [],
+    )
+
+    _enrich_table_cell_references(db, "vega", "capture", rows)
+
+    assert rows[0]["cell_name"] == "CELL-1"
+    assert rows[0]["cell_ref_confidence"] == "chi_eci_exact"
+    exact_params = next(params for sql, params in db.calls if "WHERE eci=ANY" in sql)
+    assert "26085633" in exact_params["ecis"]
+    assert "20801-26085633" in exact_params["ecis"]
+    assert "101897-1" in exact_params["ecis"]
+
+
+def test_table_cell_reference_uses_only_one_band_pci_candidate_within_5km():
+    rows = [{"seq_first": 36, "cell_system": "LTE", "cell_arfcn": 3000,
+             "cell_pci": 81, "_cell_ref_exact_eligible": False}]
+    db = _Db([], [], [], geo=[{
+        "row_key": 0, "source_cellule": "ORANGE-LOCAL-1",
+        "site_name": "Orange local", "sector": "1", "candidate_count": 1,
+    }])
+
+    _enrich_table_cell_references(db, "vega", "capture", rows)
+
+    assert rows[0]["cell_name"] == "ORANGE-LOCAL-1"
+    assert rows[0]["cell_ref_confidence"] == "radio_band_pci_geo_unique"
+    geo_sql, params = next(call for call in db.calls if "positioned AS" in call[0])
+    assert params["bands"] == [2600]
+    assert params["pcis"] == [81]
+    assert params["seqs"] == [36]
 
 
 def test_bounded_chi_page_matches_legacy_full_history_fixture():
@@ -148,9 +203,9 @@ def test_unique_candidate_cache_keeps_null_and_clears_on_new_import():
     cached_rows = deepcopy(rows)
     _enrich_table_cell_references(second, "vega", "capture", cached_rows)
     assert cached_rows[0]["cell_site_name"] is None
-    assert not any("WITH wanted AS" in sql for sql, _ in second.calls)
+    assert not any("CAST(:systems AS smallint[])" in sql for sql, _ in second.calls)
 
     changed_rows = deepcopy(rows)
     _enrich_table_cell_references(changed, "vega", "capture", changed_rows)
     assert changed_rows[0]["cell_site_name"] == "new reference"
-    assert any("WITH wanted AS" in sql for sql, _ in changed.calls)
+    assert any("CAST(:systems AS smallint[])" in sql for sql, _ in changed.calls)

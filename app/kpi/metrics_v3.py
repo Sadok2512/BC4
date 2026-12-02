@@ -6,6 +6,7 @@ import csv
 import json
 import io
 import math
+import re
 import time
 from functools import lru_cache
 from threading import Lock
@@ -107,15 +108,67 @@ def _merge_table_cell_metadata(row, metric, observations):
         row.setdefault('cell_arfcn', None)
 
 
+def _normalize_lte_eci(value) -> str | None:
+    """Return the decimal 28-bit ECI represented by a reference value."""
+    raw = str(value or '').strip()
+    if raw.isdigit():
+        return str(int(raw))
+    match = re.fullmatch(r"(\d+)[-_](\d+)", raw)
+    if match is None:
+        return None
+    left, right = match.groups()
+    if len(left) == 5 and int(right) > 255:
+        return str(int(right))
+    cell_id = int(right)
+    if cell_id > 255:
+        return None
+    return str(int(left) * 256 + cell_id)
+
+
+def _lte_eci_lookup_variants(value, plmns) -> set[str]:
+    normalized = _normalize_lte_eci(value)
+    if normalized is None:
+        return set()
+    eci = int(normalized)
+    enodeb_id, cell_id = divmod(eci, 256)
+    return {
+        normalized,
+        *(f"{plmn}-{normalized}" for plmn in plmns),
+        f"{enodeb_id}-{cell_id}",
+        f"{enodeb_id}_{cell_id}",
+    }
+
+
+# 3GPP TS 36.101 E-UTRA downlink EARFCN ranges represented by the current
+# cell_ref ``band_mhz`` vocabulary. These are table entries, not a heuristic.
+_LTE_EARFCN_BAND_MHZ = (
+    (0, 599, 2100),       # band 1
+    (1200, 1949, 1800),   # band 3
+    (2750, 3449, 2600),   # band 7
+    (3450, 3799, 900),    # band 8
+    (6150, 6449, 800),    # band 20
+    (9210, 9659, 700),    # band 28
+    (9920, 10359, 1500),  # band 32
+)
+
+
+def _lte_earfcn_to_band_mhz(value) -> int | None:
+    try:
+        earfcn = int(value)
+    except (TypeError, ValueError):
+        return None
+    return next((band for low, high, band in _LTE_EARFCN_BAND_MHZ
+                 if low <= earfcn <= high), None)
+
+
 def _enrich_table_cell_references(db, project_id, capture_id, rows):
     """Publish a cell reference only from a radio identity proof.
 
-    The rules deliberately mirror the identity-bearing map paths while
-    excluding their geographic fallbacks: an LTE serving row may use the
-    previous-or-same CHI ECI (exact/proven); otherwise a physical
-    ``(system, ARFCN, PCI)`` is accepted only when it has exactly one
-    ``cell_ref`` candidate. Ambiguous or absent identities stay null. No
-    position, distance or nearest-site ranking participates in this join.
+    An LTE serving row first uses the previous-or-same CHI ECI (exact/proven),
+    then a globally unique physical ``(system, ARFCN, PCI)``.  LTE rows still
+    unresolved may use the standards-derived band plus PCI only when exactly
+    one reference lies within 5 km of the previous-or-same capture position.
+    This final path is a uniqueness proof, never a nearest-site ranking.
     """
     for row in rows:
         row['cell_name'] = None
@@ -154,13 +207,27 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
     ecis = sorted({item['eci'] for item in chi_rows})
     exact_refs = {}
     if ecis:
+        project = db.execute(text("""
+            SELECT operators_plmn FROM projects WHERE id=:pid
+        """), {'pid': project_id}).mappings().first()
+        plmns = sorted(
+            str(value) for value in ((project or {}).get('operators_plmn') or {})
+            if str(value).isdigit()
+        )
+        variants = sorted({
+            variant
+            for eci in ecis
+            for variant in _lte_eci_lookup_variants(eci, plmns)
+        })
         # metrics_map uses the final id in this same deterministic ordering.
         for item in db.execute(text("""
             SELECT eci,id,source_cellule,site_name,sector,pci,earfcn
             FROM cell_ref WHERE eci=ANY(:ecis)
             ORDER BY eci,id
-        """), {'ecis': ecis}).mappings():
-            exact_refs[item['eci']] = dict(item)
+        """), {'ecis': variants}).mappings():
+            normalized = _normalize_lte_eci(item['eci'])
+            if normalized is not None:
+                exact_refs[normalized] = dict(item)
 
     previous = None
     chi_index = 0
@@ -170,7 +237,7 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
         while chi_index < len(chi_rows) and chi_rows[chi_index]['seq'] <= row['seq_first']:
             previous = chi_rows[chi_index]
             chi_index += 1
-        reference = exact_refs.get(previous['eci']) if previous else None
+        reference = exact_refs.get(_normalize_lte_eci(previous['eci'])) if previous else None
         if row.pop('_cell_ref_exact_eligible', False) and reference is not None:
             row['cell_name'] = reference.get('source_cellule')
             row['cell_site_name'] = reference['site_name']
@@ -185,14 +252,71 @@ def _enrich_table_cell_references(db, project_id, capture_id, rows):
 
     wanted = {(system, arfcn, pci) for _, system, arfcn, pci in unresolved}
     unique_refs = unique_cell_references(db, wanted)
+    geo_unresolved = []
     for row, system, arfcn, pci in unresolved:
         reference = unique_refs.get((system, arfcn, pci))
         if reference is None:
+            if system == 7:
+                band_mhz = _lte_earfcn_to_band_mhz(arfcn)
+                if band_mhz is not None:
+                    geo_unresolved.append((row, int(row['seq_first']), band_mhz, pci))
             continue
         row['cell_name'] = reference.get('source_cellule')
         row['cell_site_name'] = reference['site_name']
         row['cell_sector'] = reference['sector']
         row['cell_ref_confidence'] = 'radio_arfcn_pci_unique'
+
+    if not geo_unresolved:
+        return
+    geo_candidates = db.execute(text("""
+        WITH wanted AS (
+          SELECT * FROM unnest(
+            CAST(:row_keys AS integer[]),CAST(:seqs AS integer[]),
+            CAST(:bands AS integer[]),CAST(:pcis AS integer[])
+          ) AS w(row_key,seq,band_mhz,pci)
+        ), positioned AS (
+          SELECT w.*,p.lat,p.lon
+          FROM wanted w
+          LEFT JOIN LATERAL (
+            SELECT s.lat,s.lon
+            FROM stg_event_raw s
+            WHERE s.project_id=:pid AND s.capture_id=:cap
+              AND s.seq<=w.seq AND s.lat IS NOT NULL AND s.lon IS NOT NULL
+            ORDER BY s.seq DESC,s.id DESC LIMIT 1
+          ) p ON TRUE
+        ), matching AS (
+          SELECT w.row_key,r.id,r.source_cellule,r.site_name,r.sector
+          FROM positioned w
+          JOIN cell_ref r ON r.band_mhz=w.band_mhz AND r.pci=w.pci
+          WHERE w.lat IS NOT NULL AND w.lon IS NOT NULL AND r.geom IS NOT NULL
+            AND ST_DWithin(
+              r.geom::geography,
+              ST_SetSRID(ST_MakePoint(w.lon,w.lat),4326)::geography,
+              5000
+            )
+        )
+        SELECT row_key,MIN(source_cellule) AS source_cellule,
+               MIN(site_name) AS site_name,MIN(sector) AS sector,
+               COUNT(*)::int AS candidate_count
+        FROM matching GROUP BY row_key
+        HAVING COUNT(*)=1
+        ORDER BY row_key
+    """), {
+        'pid': project_id, 'cap': capture_id,
+        'row_keys': list(range(len(geo_unresolved))),
+        'seqs': [item[1] for item in geo_unresolved],
+        'bands': [item[2] for item in geo_unresolved],
+        'pcis': [item[3] for item in geo_unresolved],
+    }).mappings()
+    by_key = {int(item['row_key']): dict(item) for item in geo_candidates}
+    for row_key, (row, _, _, _) in enumerate(geo_unresolved):
+        reference = by_key.get(row_key)
+        if reference is None:
+            continue
+        row['cell_name'] = reference.get('source_cellule')
+        row['cell_site_name'] = reference['site_name']
+        row['cell_sector'] = reference['sector']
+        row['cell_ref_confidence'] = 'radio_band_pci_geo_unique'
 
 CATEGORIES = {
  'radio_serving':'Radio serving', 'neighbours':'Neighbours', 'carrier_aggregation':'Carrier Aggregation',
