@@ -1,0 +1,1062 @@
+{
+  "projectId": "2cfcd76eafe7",
+  "captureId": "cbfd9cde65b5",
+  "requestedCapture": "e811c1c303df8563",
+  "paint": {
+    "navigationStart": 1796252922303.7,
+    "firstPaintMs": 228,
+    "firstContentfulPaintMs": null
+  },
+  "preloadSettled": true,
+  "preloadEntries": [
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=1&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 5443,
+      "endMs": 6485,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=2&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6536,
+      "endMs": 7468,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=3&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6536,
+      "endMs": 7482,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=4&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6537,
+      "endMs": 7240,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=5&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8229,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=6&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8426,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=7&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8477,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=8&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8486,
+      "endMs": 9187,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=9&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8487,
+      "endMs": 9642,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=10&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8487,
+      "endMs": 9691,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=11&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10345,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=12&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10683,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=13&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10624,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=14&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10699,
+      "endMs": 11286,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=15&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10700,
+      "endMs": 11873,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=16&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10701,
+      "endMs": 11881,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=17&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 12560,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=18&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 13285,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=19&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 13243,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=20&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14007,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=21&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14373,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=22&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14347,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=23&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 14961,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=24&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 15486,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=25&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 15528,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=26&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15542,
+      "endMs": 16272,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=27&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15543,
+      "endMs": 16908,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=28&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15543,
+      "endMs": 16881,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=29&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 17646,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=30&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 18064,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=31&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 18113,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=32&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18137,
+      "endMs": 18966,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=33&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18138,
+      "endMs": 19561,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=34&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18138,
+      "endMs": 19595,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=35&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20737,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=36&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20735,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=37&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20264,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=38&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21421,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=39&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21827,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=40&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21836,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=41&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 22544,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=42&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 23247,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=43&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 23251,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=44&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23266,
+      "endMs": 23816,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=45&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23267,
+      "endMs": 24561,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=46&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23268,
+      "endMs": 24527,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=47&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 25475,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=48&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 26098,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=49&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 26125,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=50&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 26774,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=51&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 27027,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=52&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 27059,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=53&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27068,
+      "endMs": 27607,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=54&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27069,
+      "endMs": 27933,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=55&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27069,
+      "endMs": 27923,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=56&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27940,
+      "endMs": 28395,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=57&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27941,
+      "endMs": 28873,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=58&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27941,
+      "endMs": 28852,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=59&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 28881,
+      "endMs": 29481,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=60&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 28881,
+      "endMs": 29673,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/metrics/series?capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0%2Ccell_rsrq%40lte-type-0%2Ccell_sinr%40lte-type-0%2Ccell_rsrp%40nr-type-199%2Ccell_rsrq%40nr-type-199%2Ccell_sinr%40nr-type-199&max_points=100000&compact=true",
+      "method": "GET",
+      "category": "radio-series",
+      "startMs": 29727,
+      "endMs": 31643,
+      "status": 200
+    }
+  ],
+  "openNew": [
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=1&size=100&sort=seq&order=asc",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 32864,
+      "endMs": 35679,
+      "status": "FAILED: net::ERR_ABORTED"
+    }
+  ],
+  "immediate": {
+    "counts": {
+      "metrics-v3-table": 0,
+      "metric-map": 0,
+      "signaling-rows": 0,
+      "radio-series": 0
+    },
+    "loadingMeasurementsOccurrences": 0,
+    "requests": []
+  },
+  "afterSixMinutes": {
+    "idleMs": 360000,
+    "counts": {
+      "metrics-v3-table": 0,
+      "metric-map": 0,
+      "signaling-rows": 0,
+      "radio-series": 0
+    },
+    "loadingMeasurementsOccurrences": 0,
+    "requests": []
+  },
+  "detail": {
+    "url": "http://127.0.0.1:5174/projects/2cfcd76eafe7",
+    "text": "Vega Studio\nv1.163.2\nProjects\nKPI Analytics\nRF Modules\nAI Assistant\nProject: Test_Vega2\nA\nadmin@bc4.local\nAdministrator\nBack to projects\nTest_Vega2\n\nID: 2cfcd76eafe7\n\nAdd logs\nOpen KPI Analytics\nProject\nLight 1.12.0 · 1 capture\nDeep analysis\nEstimate: 2.3 min\nScope\nStatus\nready\nCaptures\n1\nImported on\n2026-12-01T15:06:10Z\nDecoding\nLight\nBinning\nTime\nResolution\nnative\nImport NMF logs\n\nSelect one or more .nmf files. Each file is uploaded then decoded — progress is per file, and errors are shown per file and never silently grouped.\n\nNMF files\nChoose a folder\n\nMultiple selection accepted. ZIP files are opened in the browser (only .nmf files are extracted). Folder → every .nmf in the folder and its subfolders. XHR streaming + per-file progress below.\n\nClear list\nImport\n\nNo file selected. Choose one or more .nmf files to populate the project. The total size is not capped in the UI — the backend decides."
+  },
+  "list": {
+    "url": "http://127.0.0.1:5174/projects",
+    "text": "Vega Studio\nv1.163.2\nProjects\nKPI Analytics\nRF Modules\nAI Assistant\nProject: Test_Vega2\nA\nadmin@bc4.local\nAdministrator\nMy projects\n\nManage your measurement campaigns and access your analyses.\n\nNew project\nProjects\nMy projects\nAll projects\nStatus\nAll\nReady\nProcessing\nFailed\nOperator\nAll\nOrange\nSFR\nBouygues\nFree\nTechnology\nAll\nLTE\nNR\nEN-DC\n\tProject name\tScope\tOperators\tTechnologies\tPeriod\tImported logs\tCaptures\tStatus\tActions\n\n\tTest_Vega2\tN/A\t\nOrange\n\t\nLTE\nNR\n\t30/11/2026\n30/11/2026\t1\t1\t\nReady\nDone · 1/1 file processed\n\t\nActive project\nAdd logs\n\n\n\tVEGA_RB_TEST\tN/A\t\nBouygues\nFree\nOrange\nSFR\n\t\nLTE\nNR\n\t27/11/2026\n27/11/2026\t1\t1\t\nReady\nDone · 1/1 file processed\n\t\nOpen\nAdd logs\n\n\n\tVega\tN/A\t\nFree\n\t\nLTE\nNR\n\t11/06/2026\n11/06/2026\t5\t5\t\nReady\nDone · 5/5 files processed\n\t\nOpen\nAdd logs\n\n\n\tValidation_Vega_nmf\tN/A\tN/A\t\nLTE\nNR\n\t16/11/2026\n16/11/2026\t4\t4\t\nReady\nDone · 2/2 files processed\n\t\nOpen\nAdd logs\n\n\n\tTest_6\tN/A\t\nBouygues\nFree\nOrange\n\t\nLTE\nNR\n\t10/06/2026\n10/06/2026\t3\t3\t\nReady\nDone · 3/3 files processed\n\t\nOpen\nAdd logs\nShowing 1 to 5 of 5 projects\n1"
+  },
+  "allRelevant": [
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=1&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 5443,
+      "endMs": 6485,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=2&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6536,
+      "endMs": 7468,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=3&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6536,
+      "endMs": 7482,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=4&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 6537,
+      "endMs": 7240,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=5&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8229,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=6&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8426,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=7&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 7492,
+      "endMs": 8477,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=8&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8486,
+      "endMs": 9187,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=9&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8487,
+      "endMs": 9642,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=10&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 8487,
+      "endMs": 9691,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=11&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10345,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=12&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10683,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=13&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 9701,
+      "endMs": 10624,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=14&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10699,
+      "endMs": 11286,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=15&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10700,
+      "endMs": 11873,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=16&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 10701,
+      "endMs": 11881,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=17&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 12560,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=18&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 13285,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=19&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 11892,
+      "endMs": 13243,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=20&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14007,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=21&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14373,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=22&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 13302,
+      "endMs": 14347,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=23&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 14961,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=24&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 15486,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=25&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 14382,
+      "endMs": 15528,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=26&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15542,
+      "endMs": 16272,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=27&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15543,
+      "endMs": 16908,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=28&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 15543,
+      "endMs": 16881,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=29&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 17646,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=30&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 18064,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=31&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 16928,
+      "endMs": 18113,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=32&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18137,
+      "endMs": 18966,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=33&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18138,
+      "endMs": 19561,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=34&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 18138,
+      "endMs": 19595,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=35&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20737,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=36&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20735,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=37&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 19605,
+      "endMs": 20264,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=38&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21421,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=39&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21827,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=40&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 20750,
+      "endMs": 21836,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=41&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 22544,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=42&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 23247,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=43&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 21853,
+      "endMs": 23251,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=44&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23266,
+      "endMs": 23816,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=45&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23267,
+      "endMs": 24561,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=46&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 23268,
+      "endMs": 24527,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=47&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 25475,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=48&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 26098,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=49&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 24571,
+      "endMs": 26125,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=50&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 26774,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=51&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 27027,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=52&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 26136,
+      "endMs": 27059,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=53&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27068,
+      "endMs": 27607,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=54&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27069,
+      "endMs": 27933,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=55&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27069,
+      "endMs": 27923,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=56&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27940,
+      "endMs": 28395,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=57&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27941,
+      "endMs": 28873,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=58&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 27941,
+      "endMs": 28852,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=59&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 28881,
+      "endMs": 29481,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=60&size=500",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 28881,
+      "endMs": 29673,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/metrics/series?capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0%2Ccell_rsrq%40lte-type-0%2Ccell_sinr%40lte-type-0%2Ccell_rsrp%40nr-type-199%2Ccell_rsrq%40nr-type-199%2Ccell_sinr%40nr-type-199&max_points=100000&compact=true",
+      "method": "GET",
+      "category": "radio-series",
+      "startMs": 29727,
+      "endMs": 31643,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=1&size=100&sort=seq&order=asc",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 32864,
+      "endMs": 35679,
+      "status": "FAILED: net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/metrics/map?rat=LTE&rat=NR&capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0&compact=true",
+      "method": "GET",
+      "category": "metric-map",
+      "startMs": 35646,
+      "endMs": 41768,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/metrics/table?rat=LTE&rat=NR&capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0&group_by=operator&include_map=false&table_only=true&page=1&page_size=25",
+      "method": "GET",
+      "category": "metrics-v3-table",
+      "startMs": 35647,
+      "endMs": 36172,
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/api/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE%2CRRC+NR%2CNAS%2C%C3%89v%C3%A9nements+Nemo%2CMAC-RACH&page=1&size=100&sort=seq&order=asc",
+      "method": "GET",
+      "category": "signaling-rows",
+      "startMs": 35648,
+      "endMs": 36736,
+      "status": 200
+    }
+  ]
+}
