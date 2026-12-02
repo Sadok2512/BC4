@@ -1,11 +1,10 @@
-"""Sanitized NAS message decoder.
+"""NAS message decoder.
 
 Addresses the "SIGNALING FULL DECODE LTE/NR" mission:
   - Decode technical NAS IEs (EMM/ESM/5GMM/5GSM) via pycrate 0.8.1.
-  - Keep CLAUDE.md P0 subscriber-identity confidentiality: redact IMSI,
-    IMEI/IMEISV, MSISDN, GUTI/5G-GUTI, M-TMSI, S-TMSI, SUPI, SUCI, PEI,
-    MAC/MACShort, RAND, AUTN, RES/XRES/AUTS, KSI value, keys (K*), and
-    all mobile-identity containers.
+  - The generic decoder can retain its historical redacted mode for callers
+    outside the inspector. Owner decision 2026-12-02 13:22 requires
+    ``details()`` to call it with ``redact=False`` and return every identity.
   - Never fabricate an IE. If pycrate fails or an IE is not present in
     the payload, do not synthesize it.
   - Preserve the original payload only in-memory; never return the raw
@@ -93,7 +92,7 @@ def _is_known_safe(name: str) -> bool:
     return bool(_SAFE_NAME_HINT.search(name))
 
 
-def _value_repr(obj: Any) -> str:
+def _value_repr(obj: Any, *, redact: bool = True) -> str:
     """Human-readable value from a pycrate Atom.
 
     Strip bytes-literal `b'...'` representations entirely — they always
@@ -104,7 +103,8 @@ def _value_repr(obj: Any) -> str:
     except Exception:
         return "—"
     if isinstance(v, (bytes, bytearray)):
-        return f"<binary · {len(v)} bytes · redacted>"
+        return (f"<binary · {len(v)} bytes · redacted>" if redact
+                else bytes(v).hex().upper())
     if isinstance(v, (list, tuple)):
         # Enums come as (name, int) tuples in pycrate; keep the name only.
         if len(v) == 2 and isinstance(v[0], str) and isinstance(v[1], int):
@@ -113,7 +113,7 @@ def _value_repr(obj: Any) -> str:
     return str(v)
 
 
-def _walk(obj: Any, path: str, params: list[dict], redacted_count: list[int]) -> None:
+def _walk(obj: Any, path: str, params: list[dict], redacted_count: list[int], *, redact: bool = True) -> None:
     """Recursively walk a pycrate PDU object, emitting one dict per leaf.
 
     Containers (Envelope/Sequence) produce children; atoms produce one
@@ -131,19 +131,19 @@ def _walk(obj: Any, path: str, params: list[dict], redacted_count: list[int]) ->
     if children and not hasattr(obj, "get_bl"):
         # Looks like a container but not iterable by atom; keep walking.
         for ch in children:
-            _walk(ch, full_path, params, redacted_count)
+            _walk(ch, full_path, params, redacted_count, redact=redact)
         return
 
     if children:
         for ch in children:
-            _walk(ch, full_path, params, redacted_count)
+            _walk(ch, full_path, params, redacted_count, redact=redact)
         return
 
     # Leaf atom — check the FULL PATH (not just the leaf name) so that any
     # sensitive ancestor container (ex. OldGUTI, NAS_KSI, TMSIBasedNRICont)
     # redacts all its descendants recursively.
     sensitive = _is_sensitive(full_path)
-    if sensitive:
+    if sensitive and redact:
         redacted_count[0] += 1
         params.append({
             "path": full_path,
@@ -157,13 +157,13 @@ def _walk(obj: Any, path: str, params: list[dict], redacted_count: list[int]) ->
     params.append({
         "path": full_path,
         "name": name,
-        "value": _value_repr(obj),
+        "value": _value_repr(obj, redact=redact),
         "safe": True,
         "redacted_reason": None,
     })
 
 
-def decode(payload_hex: str, direction: str | None, system: str | None) -> dict:
+def decode(payload_hex: str, direction: str | None, system: str | None, *, redact: bool = True) -> dict:
     """Decode a NAS payload and return sanitized parameters.
 
     direction: 'UL' / 'DL' (controls MO vs MT parse order attempt)
@@ -201,14 +201,14 @@ def decode(payload_hex: str, direction: str | None, system: str | None) -> dict:
     params: list[dict] = []
     redacted_count = [0]
     try:
-        _walk(pdu, "", params, redacted_count)
+        _walk(pdu, "", params, redacted_count, redact=redact)
     except Exception as e:  # pragma: no cover
         return {"status": "UNSUPPORTED", "parameters": [], "pdu_class": type(pdu).__name__,
                 "reason": f"walk failed: {e}"}
 
     # Final sanitation sweep: any leftover identity-looking string in a
     # value (should not happen after walking atoms, but belt-and-braces).
-    for p in params:
+    for p in params if redact else ():
         if p["value"] and isinstance(p["value"], str) and _REDACT.search(p["value"]):
             p["value"] = None
             p["safe"] = False

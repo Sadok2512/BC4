@@ -41,7 +41,7 @@ def test_opaque_binary_content_is_detected_separately_from_identity():
     assert contains_opaque(value) is True
 
 
-def test_paging_keeps_every_path_and_redacts_only_values(monkeypatch):
+def test_paging_keeps_every_path_value_and_hex_in_clear(monkeypatch):
     event = {
         "id": 7, "event_code": "RRCSM", "system": "LTE", "channel": "PCCH",
         "direction": "2", "message": "Paging", "payload_hex": "00",
@@ -74,12 +74,14 @@ def test_paging_keeps_every_path_and_redacts_only_values(monkeypatch):
     result = service.details(object(), "project", "capture", 204)
     values = {row["path"]: row["value"] for row in result["parameters"]}
 
-    assert values["paging/pagingRecordList/[0]/ue-Identity/s-TMSI/mmec"] == "<redacted>"
-    assert values["paging/pagingRecordList/[0]/ue-Identity/s-TMSI/m-TMSI"] == "<redacted>"
+    assert values["paging/pagingRecordList/[0]/ue-Identity/s-TMSI/mmec"] == "9"
+    assert values["paging/pagingRecordList/[0]/ue-Identity/s-TMSI/m-TMSI"] == "1234"
     assert values["paging/pagingRecordList/[0]/cn-Domain"] == "ps"
     assert values["paging/systemInfoModification"] == "true"
-    assert result["hex"] is None
-    assert "1234" not in str(result)
+    assert result["hex"] == "00"
+    assert result["hex_reason"] is None
+    assert all(row["redacted_reason"] is None for row in result["parameters"])
+    assert "<redacted>" not in str(result)
 
 
 def test_lte_pcch_is_a_supported_pdu():

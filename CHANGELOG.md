@@ -1,3 +1,11 @@
+## 0.137.4 (patch) — BC4 2026-12-02 — Identités Signaling visibles par décision propriétaire
+
+- Décision du propriétaire de la SIM et des mesures : `signaling/details`
+  conserve toutes les valeurs RRC et NAS décodées, y compris les identités,
+  sans marqueur `<redacted>` ni `redacted_reason`.
+- Le payload hexadécimal source est renvoyé dans l'inspecteur même lorsque le
+  message contient une identité. Chaque chemin décodé reste inchangé.
+
 ## 0.137.3 (patch) — BC4 2026-12-02 — Nom de cellule référentiel prouvé
 
 - L'import `cell_ref` conserve désormais le nom Huawei par cellule

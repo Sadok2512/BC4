@@ -322,9 +322,10 @@ def contains_opaque(value):
 
 def details(db,pid,cap,seq):
     events=query(db,'SELECT id,event_code,system,channel,direction,message,payload_hex FROM stg_event WHERE project_id=:pid AND capture_id=:cap AND seq=:seq',dict(pid=pid,cap=cap,seq=seq))
-    parameters=[];hex_value=None;reason='Absence d’identité non certifiée : hexadécimal masqué.'
+    parameters=[];hex_value=None;reason='Payload ASN.1 non disponible.'
     if events and events[0]['event_code']=='RRCSM':
         event=events[0]
+        hex_value=event['payload_hex']
         ps=query(db,'SELECT path,value,param_key,is_identifier FROM param_occurrence WHERE project_id=:pid AND stg_event_id=:id ORDER BY id',dict(pid=pid,id=event['id']))
         with PDU_LOCK:
             try:
@@ -339,52 +340,34 @@ def details(db,pid,cap,seq):
                         if not parts:continue
                         path='/'.join(parts)
                         metadata=enrich_parameter(path,event['message'])
-                        redact=(
-                            (metadata['is_identifier'] and not SAFE_PROTOCOL_IDENTIFIER.search(path))
-                            or bool(DENY.search(path))
-                            or bool(SENSITIVE.search(path))
-                        )
                         parameters.append(dict(
                             path=path,
-                            value='<redacted>' if redact else str(value),
+                            value=str(value),
                             param_key=metadata['param_key'],
-                            redacted_reason='identity_field' if redact else None,
+                            redacted_reason=None,
                         ))
-                    if contains_identity(decoded_value):reason='Identité ou conteneur sensible présent : hexadécimal masqué.'
-                    elif contains_opaque(decoded_value):reason='Conteneur ASN.1 opaque présent : hexadécimal masqué, champs décodés affichés.'
-                    else:hex_value=event['payload_hex'];reason=None
-            except Exception:
-                reason='Décodage incomplet : absence d’identité non certifiée, hexadécimal masqué.'
-        # Legacy/unsupported PDU fallback: preserve the old persisted rows but
-        # never drop their paths.  Only the value is redacted.
+                    reason=None
+            except Exception as exc:
+                reason=f'Décodage incomplet : {exc}'
+        # Legacy/unsupported PDU fallback: preserve every persisted path and
+        # value unchanged. Owner decision 2026-12-02 forbids identity masking
+        # in the Signaling inspector.
         if not parameters and ps:
-            parameters=[]
-            for p in ps:
-                redact=(
-                    (p['is_identifier'] and not SAFE_PROTOCOL_IDENTIFIER.search(p['path']))
-                    or bool(DENY.search(p['path']))
-                    or bool(SENSITIVE.search(p['path']))
-                )
-                parameters.append(dict(
-                    path=p['path'],value='<redacted>' if redact else p['value'],
-                    param_key=p['param_key'],redacted_reason='identity_field' if redact else None,
-                ))
+            parameters=[dict(path=p['path'],value=p['value'],param_key=p['param_key'],
+                             redacted_reason=None) for p in ps]
     elif events and events[0]['event_code']=='L3SM':
-        # 0.72.0 — NAS sanitized decode via pycrate. Allowlist safe IE,
-        # denylist identité + crypto. P0 CLAUDE.md : jamais imsi/imei/
-        # tmsi/guti/mac/rand/autn/res/keys dans la réponse.
+        # Owner decision 2026-12-02: the Signaling inspector returns all NAS
+        # leaves unchanged and the source payload hex.
         from .nas_decoder import decode as nas_decode
         event=events[0]
+        hex_value=event['payload_hex']
         if event['payload_hex']:
-            nas=nas_decode(event['payload_hex'],event['direction'],event['system'])
+            nas=nas_decode(event['payload_hex'],event['direction'],event['system'],redact=False)
             # pycrate param rows → même format que RRC (path/value/param_key).
-            parameters=[dict(path=p['path'],value=p['value'] if p['safe'] else '<redacted>',
-                             param_key=p['name'],
-                             redacted_reason=p['redacted_reason'] if not p['safe'] else None)
+            parameters=[dict(path=p['path'],value=p['value'],param_key=p['name'],
+                             redacted_reason=None)
                         for p in nas['parameters']]
-            reason=(f"NAS {nas['pdu_class']} — statut {nas['status']}. "
-                    f"Identités et secrets de sécurité masqués (CLAUDE.md P0). "
-                    f"Payload binaire non exposé.") if nas['status']!='UNSUPPORTED' else \
+            reason=None if nas['status']!='UNSUPPORTED' else \
                    (nas['reason'] or 'NAS : décodage indisponible.')
         else:
             reason='NAS : pas de payload.'

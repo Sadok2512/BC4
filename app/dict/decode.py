@@ -72,9 +72,10 @@ _CHOICE_EMIT_VALUE: set[str] = {
     "gapOffset",
 }
 
-# No RRC message is skipped before decoding.  Identity-bearing leaves are
-# classified after the ASN.1 walk and redacted at the API boundary; skipping
-# Paging here used to hide its non-identity fields as well.
+# No RRC message is skipped before decoding. Owner decision 2026-12-02 13:22:
+# when ``include_sensitive`` is requested by the Signaling inspector, every
+# identity-bearing leaf and its decoded value is emitted unchanged. Skipping
+# Paging here used to hide both identity and non-identity fields.
 SKIP_MSG: set[str] = set()
 
 
@@ -163,7 +164,9 @@ def walk(
                 walk(x, path, out, include_sensitive=include_sensitive)
     elif isinstance(v, (bytes, bytearray)):
         if include_sensitive and path:
-            out.append((path, "<opaque>"))
+            # JSON cannot carry bytes directly. Hex is a lossless textual
+            # representation of the decoded bytes, not a redaction marker.
+            out.append((path, bytes(v).hex().upper()))
         return
     elif isinstance(v, tuple):
         # BIT STRING pycrate = (val:int, len:int).
