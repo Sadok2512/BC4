@@ -1,0 +1,22 @@
+     kind      | rows | first_seq | last_seq 
+---------------+------+-----------+----------
+ HO_INTER_FREQ |   50 |       307 |    56763
+ NO_HO         |  550 |       323 |   117139
+(2 rows)
+
+ seq  |                                                    path                                                     | value 
+------+-------------------------------------------------------------------------------------------------------------+-------
+  307 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 3000
+  307 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 243
+  366 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 3000
+  366 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 243
+ 1099 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 3000
+ 1099 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 117
+ 2091 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 3000
+ 2091 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 81
+ 2519 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 3000
+ 2519 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 117
+ 3287 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/carrierFreq/dl-CarrierFreq | 1300
+ 3287 | rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/mobilityControlInfo/targetPhysCellId           | 369
+(12 rows)
+

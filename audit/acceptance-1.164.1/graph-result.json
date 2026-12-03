@@ -1,0 +1,42 @@
+{
+  "projectId": "2cfcd76eafe7",
+  "captureId": "cbfd9cde65b5",
+  "metric": "cell_rsrp@lte-type-0",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "steps": {
+    "histogramCdf": {
+      "histogramItem": "Histogram ✓",
+      "graphItem": "Graph",
+      "distributionPlots": 1
+    },
+    "graphRestored": {
+      "graphItem": "Graph ✓",
+      "histogramChecked": "unchecked",
+      "cdfChecked": "unchecked",
+      "timePlotCount": 1
+    },
+    "cardTable": {
+      "tableItem": "Table ✓",
+      "ownTableCount": 1,
+      "timePlotCount": 0,
+      "rowCount": 1
+    },
+    "graphAfterTable": {
+      "timePlotCount": 1,
+      "ownTableCount": 0
+    },
+    "reloadPersistence": {
+      "graphItem": "Graph ✓",
+      "timePlotCount": 1
+    },
+    "bigTable": {
+      "bigTableCount": 1,
+      "metricCardCount": 1,
+      "aggregateTableInCard": 0,
+      "rowCount": 24
+    }
+  }
+}

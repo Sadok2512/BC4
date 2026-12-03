@@ -1,0 +1,92 @@
+{
+  "request": "http://185.248.33.125:8000/projects/2cfcd76eafe7/signaling?capture_id=cbfd9cde65b5&protocols=RRC+LTE&q=RRCConnectionReconfiguration&page=1&size=100&sort=seq&order=asc",
+  "status": 200,
+  "duration_ms": 344.7,
+  "total": 1200,
+  "examples": [
+    {
+      "seq": 307,
+      "message": null,
+      "reconf_tags": [
+        {
+          "kind": "HO_INTER_FREQ",
+          "n": null,
+          "target_pci": 243,
+          "target_arfcn": 3000
+        },
+        {
+          "kind": "DRB_SETUP",
+          "n": 2,
+          "target_pci": null,
+          "target_arfcn": null
+        }
+      ]
+    },
+    {
+      "seq": 323,
+      "message": null,
+      "reconf_tags": [
+        {
+          "kind": "MEAS_CONFIG",
+          "n": null,
+          "target_pci": null,
+          "target_arfcn": null
+        }
+      ]
+    },
+    {
+      "seq": 338,
+      "message": null,
+      "reconf_tags": [
+        {
+          "kind": "MEAS_CONFIG",
+          "n": null,
+          "target_pci": null,
+          "target_arfcn": null
+        }
+      ]
+    },
+    {
+      "seq": 366,
+      "message": null,
+      "reconf_tags": [
+        {
+          "kind": "HO_INTER_FREQ",
+          "n": null,
+          "target_pci": 243,
+          "target_arfcn": 3000
+        },
+        {
+          "kind": "MEAS_CONFIG",
+          "n": null,
+          "target_pci": null,
+          "target_arfcn": null
+        },
+        {
+          "kind": "DRB_SETUP",
+          "n": 2,
+          "target_pci": null,
+          "target_arfcn": null
+        }
+      ]
+    },
+    {
+      "seq": 1099,
+      "message": null,
+      "reconf_tags": [
+        {
+          "kind": "HO_INTER_FREQ",
+          "n": null,
+          "target_pci": 117,
+          "target_arfcn": 3000
+        },
+        {
+          "kind": "DRB_SETUP",
+          "n": 2,
+          "target_pci": null,
+          "target_arfcn": null
+        }
+      ]
+    }
+  ]
+}

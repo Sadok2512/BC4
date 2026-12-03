@@ -1,0 +1,70 @@
+{
+  "request": [
+    {
+      "url": "http://185.248.33.125:8000/projects/2cfcd76eafe7/metrics/table?capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0&page=1&page_size=5000",
+      "status": 200,
+      "duration_ms": 7505.1
+    },
+    {
+      "url": "http://185.248.33.125:8000/projects/2cfcd76eafe7/metrics/table?capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0&page=2&page_size=5000",
+      "status": 200,
+      "duration_ms": 7147.9
+    }
+  ],
+  "total_rows": 7167,
+  "probable_count": 6,
+  "proved_count": 7160,
+  "named_count": 6377,
+  "probable_examples": [
+    {
+      "seq_first": 36,
+      "t_rel_s": 1.188,
+      "cell_pci": 81.0,
+      "cell_arfcn": 3000.0,
+      "cell_name": "PARC_DE_SCEAUX_ENB1_E1",
+      "cell_site_name": "PARC_DE_SCEAUX",
+      "cell_sector": "1",
+      "cell_ref_confidence": "radio_band_pci_geo_probable"
+    },
+    {
+      "seq_first": 66,
+      "t_rel_s": 2.148,
+      "cell_pci": 81.0,
+      "cell_arfcn": 3000.0,
+      "cell_name": "PARC_DE_SCEAUX_ENB1_E1",
+      "cell_site_name": "PARC_DE_SCEAUX",
+      "cell_sector": "1",
+      "cell_ref_confidence": "radio_band_pci_geo_probable"
+    },
+    {
+      "seq_first": 133,
+      "t_rel_s": 4.069,
+      "cell_pci": 81.0,
+      "cell_arfcn": 3000.0,
+      "cell_name": "PARC_DE_SCEAUX_ENB1_E1",
+      "cell_site_name": "PARC_DE_SCEAUX",
+      "cell_sector": "1",
+      "cell_ref_confidence": "radio_band_pci_geo_probable"
+    },
+    {
+      "seq_first": 163,
+      "t_rel_s": 5.028,
+      "cell_pci": 81.0,
+      "cell_arfcn": 3000.0,
+      "cell_name": "PARC_DE_SCEAUX_ENB1_E1",
+      "cell_site_name": "PARC_DE_SCEAUX",
+      "cell_sector": "1",
+      "cell_ref_confidence": "radio_band_pci_geo_probable"
+    },
+    {
+      "seq_first": 232,
+      "t_rel_s": 6.949,
+      "cell_pci": 81.0,
+      "cell_arfcn": 3000.0,
+      "cell_name": "PARC_DE_SCEAUX_ENB1_E1",
+      "cell_site_name": "PARC_DE_SCEAUX",
+      "cell_sector": "1",
+      "cell_ref_confidence": "radio_band_pci_geo_probable"
+    }
+  ]
+}

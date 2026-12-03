@@ -1,0 +1,35 @@
+{
+  "request": "http://185.248.33.125:8000/projects/2cfcd76eafe7/metrics/map?capture_id=cbfd9cde65b5&codes=cell_rsrp%40lte-type-0&compact=false",
+  "status": 200,
+  "duration_ms": 3586.2,
+  "total_points": 7166,
+  "serving_cell_system_counts": {
+    "LTE": 7166
+  },
+  "examples": [
+    {
+      "seq": 36,
+      "serving_cell_system": "LTE",
+      "serving_cell_source": null,
+      "serving_cell_role": null,
+      "serving_cell_id": null,
+      "serving_site_name": null
+    },
+    {
+      "seq": 66,
+      "serving_cell_system": "LTE",
+      "serving_cell_source": null,
+      "serving_cell_role": null,
+      "serving_cell_id": null,
+      "serving_site_name": null
+    },
+    {
+      "seq": 133,
+      "serving_cell_system": "LTE",
+      "serving_cell_source": null,
+      "serving_cell_role": null,
+      "serving_cell_id": null,
+      "serving_site_name": null
+    }
+  ]
+}
