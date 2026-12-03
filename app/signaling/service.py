@@ -295,7 +295,7 @@ def _list_entry_count(paths, list_path):
 
 
 def _derive_reconfiguration_tags(path_rows, target_event_ids):
-    """Build content tags from one ordered batch of decoded ASN.1 paths."""
+    """Build tags from decoded ASN.1 paths and stored serving-cell evidence."""
     target_event_ids = set(target_event_ids)
     by_event = defaultdict(list)
     seq_by_event = {}
@@ -320,13 +320,28 @@ def _derive_reconfiguration_tags(path_rows, target_event_ids):
             if mobility:
                 pci_row = next((row for row in paths if row['path'] == _TARGET_PCI_PATH), None)
                 arfcn_row = next((row for row in paths if row['path'] == _TARGET_ARFCN_PATH), None)
+                target_arfcn = _integer_occurrence(arfcn_row) if arfcn_row is not None else None
+                source_arfcn = next(
+                    (
+                        int(row['source_earfcn'])
+                        for row in paths
+                        if row.get('source_earfcn') is not None
+                    ),
+                    None,
+                )
                 tag = {
-                    'kind': 'HO_INTER_FREQ' if arfcn_row is not None else 'HO_INTRA_FREQ',
+                    'kind': (
+                        'HO_INTER_FREQ'
+                        if target_arfcn is not None
+                        and source_arfcn is not None
+                        and target_arfcn != source_arfcn
+                        else 'HO_INTRA_FREQ'
+                    ),
                 }
                 if pci_row is not None and (pci := _integer_occurrence(pci_row)) is not None:
                     tag['target_pci'] = pci
-                if arfcn_row is not None and (arfcn := _integer_occurrence(arfcn_row)) is not None:
-                    tag['target_arfcn'] = arfcn
+                if target_arfcn is not None:
+                    tag['target_arfcn'] = target_arfcn
                 tags.append(tag)
             if scg_setup:
                 tags.append({'kind': 'SCG_MOD' if scg_configured else 'SCG_ADD'})
@@ -371,24 +386,44 @@ def reconfiguration_tags(db, pid, cap, page_rows):
         return rows
     event_ids = [row['event_id'] for row in targets]
     max_seq = max(row['seq'] for row in targets)
-    # page_paths is restricted by the FK index on param_occurrence.stg_event_id.
+    # target_events is restricted to this response page. source_cells reads the
+    # stored LTE serving identity previous-or-same by (capture_id, seq), never
+    # by timestamp. page_paths then uses the FK index on param_occurrence.
     # scg_paths uses the capture/seq index to replay only SCG state transitions
     # up to this page. Both sets are returned by this single SQL statement.
     path_rows = query(db, """
-      WITH page_paths AS (
-        SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted
+      WITH target_events AS MATERIALIZED (
+        SELECT e.id AS event_id,e.seq
         FROM stg_event e
-        JOIN param_occurrence p ON p.stg_event_id=e.id
         WHERE e.project_id=:pid AND e.capture_id=:cap
           AND e.id=ANY(:event_ids)
-          AND (
+      ), source_cells AS MATERIALIZED (
+        SELECT e.event_id,source.cell_arfcn AS source_earfcn
+        FROM target_events e
+        LEFT JOIN LATERAL (
+          SELECT i.cell_arfcn
+          FROM nmf_cell_identity i
+          WHERE i.project_id=:pid AND i.capture_id=:cap
+            AND i.event_code='CELLMEAS' AND i.system=7 AND i.cell_type=0
+            AND i.cell_arfcn IS NOT NULL AND i.seq<=e.seq
+          ORDER BY i.project_id,i.capture_id,i.seq DESC
+          LIMIT 1
+        ) source ON true
+      ), page_paths AS (
+        SELECT e.event_id,e.seq,p.path,p.value,p.value_converted,
+               s.source_earfcn
+        FROM target_events e
+        JOIN source_cells s ON s.event_id=e.event_id
+        JOIN param_occurrence p ON p.stg_event_id=e.event_id
+        WHERE (
             p.path LIKE :mobility_like OR p.path LIKE :meas_like
             OR p.path LIKE :drb_add_like OR p.path LIKE :drb_release_like
             OR p.path LIKE :nr_config_like
             OR p.path LIKE :scell_add_like OR p.path LIKE :scell_release_like
           )
       ), scg_paths AS (
-        SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted
+        SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted,
+               NULL::bigint AS source_earfcn
         FROM param_occurrence p
         JOIN stg_event e ON e.id=p.stg_event_id
         WHERE p.project_id=:pid AND p.system='LTE'
@@ -397,7 +432,7 @@ def reconfiguration_tags(db, pid, cap, page_rows):
           AND e.seq<=:max_seq
           AND p.path LIKE :nr_config_like
       )
-      SELECT DISTINCT event_id,seq,path,value,value_converted
+      SELECT DISTINCT event_id,seq,path,value,value_converted,source_earfcn
       FROM (SELECT * FROM page_paths UNION ALL SELECT * FROM scg_paths) paths
       ORDER BY seq,event_id,path
     """, dict(

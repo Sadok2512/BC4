@@ -16,7 +16,10 @@
 - Metric map points publish `serving_cell_system` only from stored serving
   evidence (for example CHI or the LTE PCell identity query), never from an
   ARFCN range or a client-side guess.
-- Signaling `reconf_tags` come only from decoded ASN.1 `param_occurrence`
-  paths for that `RRCConnectionReconfiguration`. Enrich a response page with
-  one indexed batch query, never one query per row, and leave all other
-  messages at `null`.
+- Signaling `reconf_tags` come from decoded ASN.1 `param_occurrence` paths for
+  that `RRCConnectionReconfiguration`. The sole extra evidence is the stored
+  source serving EARFCN previous-or-same in `(capture_id, seq)` order: publish
+  `HO_INTER_FREQ` only when the decoded target `dl-CarrierFreq` differs from
+  it, never from a timestamp join. Enrich a response page with one indexed
+  batch query, never one query per row, and leave all other messages at
+  `null`.

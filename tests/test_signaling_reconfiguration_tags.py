@@ -4,19 +4,20 @@ from app.signaling import service
 PREFIX = "rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/"
 
 
-def path(event_id, seq, name, value=None, value_converted=None):
+def path(event_id, seq, name, value=None, value_converted=None, source_earfcn=None):
     return {
         "event_id": event_id,
         "seq": seq,
         "path": name,
         "value": value,
         "value_converted": value_converted,
+        "source_earfcn": source_earfcn,
     }
 
 
-def test_reconfiguration_tags_come_only_from_decoded_paths():
+def test_reconfiguration_tags_use_decoded_targets_and_stored_source_frequency():
     rows = [
-        path(1, 10, PREFIX + "mobilityControlInfo/targetPhysCellId", "81"),
+        path(1, 10, PREFIX + "mobilityControlInfo/targetPhysCellId", "81", source_earfcn=1675),
         path(1, 10, PREFIX + "mobilityControlInfo/carrierFreq/dl-CarrierFreq", "3000"),
         path(1, 10, PREFIX + "measConfig/measIdToAddModList/[0]/measId", "1"),
         path(1, 10, PREFIX + "radioResourceConfigDedicated/drb-ToAddModList/[0]/drb-Identity", "3"),
@@ -52,6 +53,28 @@ def test_intra_frequency_handover_has_no_invented_arfcn():
     assert service._derive_reconfiguration_tags(rows, {7})[7] == [
         {"kind": "HO_INTRA_FREQ", "target_pci": 243}
     ]
+
+
+def test_target_frequency_must_differ_from_previous_or_same_serving_frequency():
+    rows = [
+        path(8, 80, PREFIX + "mobilityControlInfo/targetPhysCellId", "243", source_earfcn=3000),
+        path(8, 80, PREFIX + "mobilityControlInfo/carrierFreq/dl-CarrierFreq", "3000", source_earfcn=3000),
+        path(9, 90, PREFIX + "mobilityControlInfo/targetPhysCellId", "369", source_earfcn=3000),
+        path(9, 90, PREFIX + "mobilityControlInfo/carrierFreq/dl-CarrierFreq", "1300", source_earfcn=3000),
+    ]
+
+    tags = service._derive_reconfiguration_tags(rows, {8, 9})
+
+    assert tags[8][0] == {
+        "kind": "HO_INTRA_FREQ",
+        "target_pci": 243,
+        "target_arfcn": 3000,
+    }
+    assert tags[9][0] == {
+        "kind": "HO_INTER_FREQ",
+        "target_pci": 369,
+        "target_arfcn": 1300,
+    }
 
 
 class Result(list):
@@ -92,7 +115,9 @@ def test_one_indexed_batch_query_per_page_and_null_for_other_messages():
     assert len(db.calls) == 1
     sql, params = db.calls[0]
     assert "e.id=ANY(:event_ids)" in sql
-    assert "JOIN param_occurrence p ON p.stg_event_id=e.id" in sql
+    assert "JOIN param_occurrence p ON p.stg_event_id=e.event_id" in sql
+    assert "i.seq<=e.seq" in sql
+    assert "ORDER BY i.project_id,i.capture_id,i.seq DESC" in sql
     assert "p.project_id=:pid AND p.system='LTE'" in sql
     assert params["event_ids"] == [101]
     assert enriched[0]["reconf_tags"] == [{"kind": "MEAS_CONFIG"}]

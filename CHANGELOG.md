@@ -1,3 +1,10 @@
+## 0.138.4 (patch) — BC1 2026-12-03 — Handover intra/inter selon la fréquence source
+
+- `reconf_tags` ne publie `HO_INTER_FREQ` que lorsque le
+  `dl-CarrierFreq` cible décodé diffère de l'EARFCN serving stocké à la
+  séquence précédente-ou-identique de la même capture. La jointure suit
+  `(capture_id, seq)` et n'utilise jamais le timestamp.
+
 ## 0.138.3 (patch) — BC1 2026-12-02 — Lookup probable compatible avec cell_ref
 
 - Le lookup probable bande/PCI/GPS ne filtre plus sur une colonne
