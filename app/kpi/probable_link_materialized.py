@@ -17,14 +17,42 @@ from app.kpi.map_cell_links import (
 
 
 def _reference_version(db) -> str:
-    reference = str(db.execute(text("""
+    return str(db.execute(text("""
         SELECT COALESCE((SELECT id FROM reference_import
           WHERE status IN ('completed','empty') ORDER BY uploaded_at DESC,id DESC LIMIT 1),
           '__none__')
     """)).scalar_one())
-    # Cache contract v2 stores the measured serving EARFCN.  The suffix makes
-    # pre-0.138.5 rows stale without pretending the reference import changed.
-    return reference + ":serving-arfcn-v2"
+
+
+def _attach_measured_serving_arfcn(
+    db, project_id: str, capture_id: str, points: list[dict]
+) -> None:
+    """Complete legacy probable cache rows from exact UE measurements only."""
+    targets = [
+        point for point in points
+        if point.get("probable_serving_cell_ref_id")
+        and point.get("serving_cell_arfcn") is None
+    ]
+    if not targets:
+        return
+    rows = db.execute(text("""
+      SELECT seq_first AS seq,MIN(value)::integer AS cell_arfcn
+      FROM nmf_cell_second
+      WHERE project_id=:pid AND capture_id=:cap
+        AND seq_first=ANY(:seqs) AND cell_index=1003
+        AND metric_code='cell_ch' AND value IS NOT NULL
+      GROUP BY project_id,capture_id,seq_first
+      HAVING COUNT(DISTINCT value)=1
+      ORDER BY project_id,capture_id,seq_first
+    """), {
+        "pid": project_id,
+        "cap": capture_id,
+        "seqs": sorted({int(point["seq"]) for point in targets}),
+    }).mappings()
+    by_seq = {int(row["seq"]): int(row["cell_arfcn"]) for row in rows}
+    for point in targets:
+        if (arfcn := by_seq.get(int(point["seq"]))) is not None:
+            point["serving_cell_arfcn"] = arfcn
 
 
 def materialize_capture(db, project_id: str, capture_id: str) -> dict:
@@ -157,4 +185,5 @@ def apply_materialized(db, project_id: str, capture_id: str, points: list[dict])
         if point.get("nr_anchor_link") is None and stored["nr_anchor_link"]:
             if point.get("serving_cell_ref_id") or point.get("probable_serving_cell_ref_id"):
                 point["nr_anchor_link"] = stored["nr_anchor_link"]
+    _attach_measured_serving_arfcn(db, project_id, capture_id, points)
     return True

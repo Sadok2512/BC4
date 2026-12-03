@@ -9908,3 +9908,10 @@ du front `franco-focus-forge` et lancer **front + back** de bout en bout.
   `serving_cell_arfcn` depuis la mesure PCell UE utilisée à cette séquence (ou
   la dernière identité antérieure de la même seconde), sans inférence depuis
   la bande.
+## 0.138.6 (patch) — BC1 2026-12-03 — EARFCN probable sans invalidation globale
+
+- Les anciens liens probables matérialisés restent valides : leur EARFCN
+  manquant est complété par une seule lecture `nmf_cell_second` bornée aux
+  séquences demandées et uniquement à partir de `cell_ch` PCell mesuré.
+- Le recalcul global implicite introduit en 0.138.5 est supprimé ; les grandes
+  captures ne dépassent plus le `statement_timeout` lors d'une lecture carte.
