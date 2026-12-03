@@ -9898,3 +9898,13 @@ du front `franco-focus-forge` et lancer **front + back** de bout en bout.
   absentes.
 - Ajoute dynamiquement la branche `TTI_NSPLUS · 1 ms` au catalogue lorsqu'une
   capture du scope contient l'extension.
+## 0.138.5 (patch) — BC1 2026-12-03 — Handover intra-cellule et EARFCN probable
+
+- `reconf_tags` publie `HO_INTRA_CELL` uniquement lorsque le PCI et l'EARFCN
+  cibles décodés sont tous deux identiques à la cellule serving stockée à la
+  séquence précédente-ou-identique ; les règles intra/inter-fréquence restent
+  inchangées sinon.
+- Les points de carte reliés par le fallback probable publient désormais
+  `serving_cell_arfcn` depuis la mesure PCell UE utilisée à cette séquence (ou
+  la dernière identité antérieure de la même seconde), sans inférence depuis
+  la bande.

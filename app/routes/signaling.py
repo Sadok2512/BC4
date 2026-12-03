@@ -24,7 +24,7 @@ _CAPTURES_CACHE: dict[str, tuple[float, list[dict]]] = {}
 
 class ReconfTag(BaseModel):
     kind:Literal[
-      'HO_INTRA_FREQ','HO_INTER_FREQ','SCG_ADD','SCG_MOD','SCG_RELEASE',
+      'HO_INTRA_CELL','HO_INTRA_FREQ','HO_INTER_FREQ','SCG_ADD','SCG_MOD','SCG_RELEASE',
       'SCELL_ADD','SCELL_RELEASE','MEAS_CONFIG','DRB_SETUP','DRB_RELEASE']
     n:int|None=None
     target_pci:int|None=None

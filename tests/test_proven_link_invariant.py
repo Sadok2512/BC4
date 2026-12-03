@@ -37,7 +37,7 @@ class _MaterializedDb:
         self.results = iter([
             _Result(scalar="ref-v1"),
             _Result(scalar=state),
-            *([_Result(rows=rows)] if state == "ref-v1" else []),
+            *([_Result(rows=rows)] if state == "ref-v1:serving-arfcn-v2" else []),
         ])
 
     def execute(self, *_args, **_kwargs):
@@ -60,7 +60,7 @@ class _CrossEventMetricDb:
         if "ORDER BY uploaded_at" in sql:
             return _Result(scalar="ref-v1")
         if "FROM nmf_probable_cell_link_state" in sql:
-            return _Result(scalar="ref-v1")
+            return _Result(scalar="ref-v1:serving-arfcn-v2")
         if "seq=ANY(:seqs)" in sql:
             return _Result(rows=[])
         if "WITH targets AS" in sql:
@@ -98,8 +98,8 @@ class _ServingLookup:
     ("state", "rows"),
     [
         ("stale-ref", ()),
-        ("ref-v1", ()),
-        ("ref-v1", ({
+        ("ref-v1:serving-arfcn-v2", ()),
+        ("ref-v1:serving-arfcn-v2", ({
             "seq": 1,
             "link_payload": orjson.dumps({
                 "serving_link": None,
@@ -145,17 +145,18 @@ def test_materialized_cache_does_not_borrow_pcell_for_cross_event_metric():
     assert not any("WITH targets AS" in sql for sql, _ in db.calls)
 
 
-def test_legacy_materialized_lte_serving_link_publishes_its_stored_rat():
+def test_current_materialized_lte_serving_link_publishes_stored_rat_and_arfcn():
     payload = {
         "serving_link": {
             "probable_serving_cell_ref_id": "lte-cell",
             "probable_serving_cell_lat": 50.0,
             "probable_serving_cell_lng": 3.0,
+            "serving_cell_arfcn": 1300,
         },
         "neighbour_links": [],
         "nr_anchor_link": None,
     }
-    db = _MaterializedDb("ref-v1", ({
+    db = _MaterializedDb("ref-v1:serving-arfcn-v2", ({
         "seq": 1,
         "link_payload": orjson.dumps(payload).decode(),
     },))
@@ -164,6 +165,7 @@ def test_legacy_materialized_lte_serving_link_publishes_its_stored_rat():
     assert apply_materialized(db, "project", "capture", [point]) is True
 
     assert point["serving_cell_system"] == "LTE"
+    assert point["serving_cell_arfcn"] == 1300
 
 
 def test_mac_roles_map_to_their_own_cellmeas_identity_enum():
@@ -236,3 +238,4 @@ def test_live_links_follow_only_preceding_identity_in_same_second():
     assert point["probable_serving_cell_ref_id"] == "cell-ref-195"
     assert point["probable_serving_pci"] == 195
     assert point["serving_cell_system"] == "LTE"
+    assert point["serving_cell_arfcn"] == 1300

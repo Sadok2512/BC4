@@ -4,13 +4,17 @@ from app.signaling import service
 PREFIX = "rrcConnectionReconfiguration/rrcConnectionReconfiguration-r8/"
 
 
-def path(event_id, seq, name, value=None, value_converted=None, source_earfcn=None):
+def path(
+    event_id, seq, name, value=None, value_converted=None,
+    source_pci=None, source_earfcn=None,
+):
     return {
         "event_id": event_id,
         "seq": seq,
         "path": name,
         "value": value,
         "value_converted": value_converted,
+        "source_pci": source_pci,
         "source_earfcn": source_earfcn,
     }
 
@@ -77,6 +81,26 @@ def test_target_frequency_must_differ_from_previous_or_same_serving_frequency():
     }
 
 
+def test_same_decoded_target_and_stored_source_is_intra_cell():
+    rows = [
+        path(
+            10, 100, PREFIX + "mobilityControlInfo/targetPhysCellId", "243",
+            source_pci=243, source_earfcn=3000,
+        ),
+        path(
+            10, 100,
+            PREFIX + "mobilityControlInfo/carrierFreq/dl-CarrierFreq", "3000",
+            source_pci=243, source_earfcn=3000,
+        ),
+    ]
+
+    assert service._derive_reconfiguration_tags(rows, {10})[10] == [{
+        "kind": "HO_INTRA_CELL",
+        "target_pci": 243,
+        "target_arfcn": 3000,
+    }]
+
+
 class Result(list):
     def mappings(self):
         return self
@@ -113,6 +137,7 @@ def test_one_indexed_batch_query_per_page_and_null_for_other_messages():
     enriched = service.reconfiguration_tags(db, "P", "C", page)
 
     assert len(db.calls) == 1
+    assert "source.cell_pci AS source_pci" in db.calls[0][0]
     sql, params = db.calls[0]
     assert "e.id=ANY(:event_ids)" in sql
     assert "JOIN param_occurrence p ON p.stg_event_id=e.event_id" in sql

@@ -577,6 +577,10 @@ def enrich_probable_serving_links(
         point["probable_serving_distance_m"] = round(best_d, 1)
         point["probable_serving_band_mhz"] = band_mhz
         point["probable_serving_pci"] = pci
+        # ``ch`` is the UE-measured LTE PCell EARFCN selected above at this
+        # exact seq (or the latest preceding identity in the same second).
+        # Publish that evidence unchanged; never derive an ARFCN from band.
+        point["serving_cell_arfcn"] = ch
         # This fallback reads the LTE PCell rows (cell_index=1003) above.
         # The RAT is therefore source evidence, not an ARFCN inference.
         point["serving_cell_system"] = "LTE"

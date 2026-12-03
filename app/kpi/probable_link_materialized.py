@@ -17,11 +17,14 @@ from app.kpi.map_cell_links import (
 
 
 def _reference_version(db) -> str:
-    return str(db.execute(text("""
+    reference = str(db.execute(text("""
         SELECT COALESCE((SELECT id FROM reference_import
           WHERE status IN ('completed','empty') ORDER BY uploaded_at DESC,id DESC LIMIT 1),
           '__none__')
     """)).scalar_one())
+    # Cache contract v2 stores the measured serving EARFCN.  The suffix makes
+    # pre-0.138.5 rows stale without pretending the reference import changed.
+    return reference + ":serving-arfcn-v2"
 
 
 def materialize_capture(db, project_id: str, capture_id: str) -> dict:
@@ -58,7 +61,7 @@ def materialize_capture(db, project_id: str, capture_id: str) -> dict:
     serving_keys = (
         "serving_cell_ref_id", "serving_site_id", "serving_site_name",
         "serving_cell_lat", "serving_cell_lng", "serving_cell_source",
-        "serving_cell_system",
+        "serving_cell_system", "serving_cell_arfcn",
         "probable_serving_cell_ref_id", "probable_serving_site_id",
         "probable_serving_site_name", "probable_serving_cell_lat",
         "probable_serving_cell_lng", "probable_serving_distance_m",

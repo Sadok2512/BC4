@@ -321,6 +321,15 @@ def _derive_reconfiguration_tags(path_rows, target_event_ids):
                 pci_row = next((row for row in paths if row['path'] == _TARGET_PCI_PATH), None)
                 arfcn_row = next((row for row in paths if row['path'] == _TARGET_ARFCN_PATH), None)
                 target_arfcn = _integer_occurrence(arfcn_row) if arfcn_row is not None else None
+                target_pci = _integer_occurrence(pci_row) if pci_row is not None else None
+                source_pci = next(
+                    (
+                        int(row['source_pci'])
+                        for row in paths
+                        if row.get('source_pci') is not None
+                    ),
+                    None,
+                )
                 source_arfcn = next(
                     (
                         int(row['source_earfcn'])
@@ -331,15 +340,22 @@ def _derive_reconfiguration_tags(path_rows, target_event_ids):
                 )
                 tag = {
                     'kind': (
-                        'HO_INTER_FREQ'
+                        'HO_INTRA_CELL'
+                        if target_pci is not None
+                        and target_arfcn is not None
+                        and source_pci is not None
+                        and source_arfcn is not None
+                        and target_pci == source_pci
+                        and target_arfcn == source_arfcn
+                        else 'HO_INTER_FREQ'
                         if target_arfcn is not None
                         and source_arfcn is not None
                         and target_arfcn != source_arfcn
                         else 'HO_INTRA_FREQ'
                     ),
                 }
-                if pci_row is not None and (pci := _integer_occurrence(pci_row)) is not None:
-                    tag['target_pci'] = pci
+                if target_pci is not None:
+                    tag['target_pci'] = target_pci
                 if target_arfcn is not None:
                     tag['target_arfcn'] = target_arfcn
                 tags.append(tag)
@@ -398,10 +414,11 @@ def reconfiguration_tags(db, pid, cap, page_rows):
         WHERE e.project_id=:pid AND e.capture_id=:cap
           AND e.id=ANY(:event_ids)
       ), source_cells AS MATERIALIZED (
-        SELECT e.event_id,source.cell_arfcn AS source_earfcn
+        SELECT e.event_id,source.cell_pci AS source_pci,
+               source.cell_arfcn AS source_earfcn
         FROM target_events e
         LEFT JOIN LATERAL (
-          SELECT i.cell_arfcn
+          SELECT i.cell_pci,i.cell_arfcn
           FROM nmf_cell_identity i
           WHERE i.project_id=:pid AND i.capture_id=:cap
             AND i.event_code='CELLMEAS' AND i.system=7 AND i.cell_type=0
@@ -411,7 +428,7 @@ def reconfiguration_tags(db, pid, cap, page_rows):
         ) source ON true
       ), page_paths AS (
         SELECT e.event_id,e.seq,p.path,p.value,p.value_converted,
-               s.source_earfcn
+               s.source_pci,s.source_earfcn
         FROM target_events e
         JOIN source_cells s ON s.event_id=e.event_id
         JOIN param_occurrence p ON p.stg_event_id=e.event_id
@@ -423,7 +440,7 @@ def reconfiguration_tags(db, pid, cap, page_rows):
           )
       ), scg_paths AS (
         SELECT e.id AS event_id,e.seq,p.path,p.value,p.value_converted,
-               NULL::bigint AS source_earfcn
+               NULL::bigint AS source_pci,NULL::bigint AS source_earfcn
         FROM param_occurrence p
         JOIN stg_event e ON e.id=p.stg_event_id
         WHERE p.project_id=:pid AND p.system='LTE'
@@ -432,7 +449,7 @@ def reconfiguration_tags(db, pid, cap, page_rows):
           AND e.seq<=:max_seq
           AND p.path LIKE :nr_config_like
       )
-      SELECT DISTINCT event_id,seq,path,value,value_converted,source_earfcn
+      SELECT DISTINCT event_id,seq,path,value,value_converted,source_pci,source_earfcn
       FROM (SELECT * FROM page_paths UNION ALL SELECT * FROM scg_paths) paths
       ORDER BY seq,event_id,path
     """, dict(
