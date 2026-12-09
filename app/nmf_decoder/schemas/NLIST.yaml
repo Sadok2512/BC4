@@ -1,37 +1,28 @@
 {
   "event": "NLIST",
-  "systems": [
-    7
-  ],
+  "systems": "any_numeric",
   "system_col": null,
   "min_format": "2.19",
-  "schema_version": "1.1.0",
+  "schema_version": "2.59.0-VEGA",
   "unknown_tail": "keep",
-  "generated_from": "specs/nmf_all_events_lte_fields_2.19.csv",
-  "inactive": true,
-  "inactive_reason": "baseline généré en 1.1.0 ; agg/metric/group raffinements P2",
+  "kind": "event",
+  "context_count": 0,
   "header": [
+    {"col": 4, "code": "nlist.state", "label": "Neighbour list state", "type": "int", "unit": "enum", "proof": "Vega Mobile NmfLine rec_state; nmf_writer.rs nlist_lte_voisines", "agg": "last", "metric": false, "category": "radio_neighbours"},
+    {"col": 5, "code": "nlist.n_neighbours", "label": "Neighbours", "type": "int", "unit": "n", "range": [0, null], "proof": "Vega Mobile nmf_writer.rs: NLIST,t,,0,N,[width,fields]xN", "agg": "last", "category": "radio_neighbours"}
+  ],
+  "groups": [
     {
-      "code": "nlist.header",
-      "label": "#Header",
-      "type": "int",
-      "unit": null,
-      "proof": "NFF 2.19 NLIST Parameters #1",
-      "agg": null,
-      "metric": false,
-      "col": 4,
-      "category": "signalling_states"
-    },
-    {
-      "code": "nlist.source",
-      "label": "Source",
-      "type": "int",
-      "unit": null,
-      "proof": "NFF 2.19 NLIST Parameters #2",
-      "agg": null,
-      "metric": false,
-      "col": 5,
-      "category": "signalling_states"
+      "name": "neighbours", "layout": "sized", "count_col": 5, "start": 6,
+      "count_code": "nlist.n_neighbours", "params_code": "nlist.neighbour_width",
+      "proof": "Vega Mobile nmf_writer.rs nlist_lte_voisines; NFF 2.59 witness",
+      "fields": [
+        {"code": "nlist.system", "label": "Neighbour system", "type": "int", "unit": "enum", "proof": "Vega Mobile nlist_lte_voisines", "agg": "dominant", "category": "radio_neighbours"},
+        {"code": "nlist.channel", "label": "Neighbour channel", "type": "int", "unit": "channel", "proof": "Vega Mobile nlist_lte_voisines", "agg": "last", "category": "radio_neighbours"},
+        {"code": "nlist.channel_qualifier", "label": "Channel qualifier", "type": "int", "unit": null, "proof": "NFF 2.59 field retained; Vega Mobile emits empty", "agg": "last", "metric": false, "category": "radio_neighbours"},
+        {"code": "nlist.band", "label": "Neighbour band", "type": "int", "unit": "enum", "proof": "Vega Mobile bande_utra_fdd/bande_geran", "agg": "dominant", "category": "radio_neighbours"},
+        {"code": "nlist.reserved", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 field retained; Vega Mobile emits empty", "agg": "last", "metric": false, "category": "radio_neighbours"}
+      ]
     }
   ],
   "marker": true

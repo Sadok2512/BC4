@@ -1,13 +1,18 @@
 {
   "event": "RABC",
-  "systems": "any_numeric",
-  "system_col": null,
+  "systems": [7],
+  "system_col": 5,
   "min_format": "2.19",
-  "schema_version": "1.2.0",
+  "schema_version": "2.59.0-VEGA",
   "unknown_tail": "keep",
   "kind": "event",
-  "header": [],
+  "context_count": 1,
+  "header": [
+    {"col": 5, "code": "rabc.system", "label": "Measured system", "type": "int", "unit": "enum", "proof": "Vega Mobile nmf_writer.rs rabc_lte", "agg": "last", "metric": false, "category": "signalling_states"},
+    {"col": 6, "code": "rabc.hdr_n", "label": "#Header params", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs rabc_lte", "agg": "last", "metric": false, "category": "signalling_states"},
+    {"col": 7, "code": "rabc.rab_type", "label": "RAB type", "type": "int", "unit": "enum", "proof": "NFF 2.59 field; Vega Mobile leaves unproved value empty", "agg": "last", "category": "signalling_states"},
+    {"col": 8, "code": "rabc.rab_id", "label": "EPS bearer identity", "type": "int", "unit": "id", "proof": "Decoded eps-BearerIdentity; Vega Mobile nmf_writer.rs rabc_lte", "agg": "last", "category": "signalling_states"}
+  ],
   "groups": [],
-  "proof": "none",
-  "attributes_reason": "Position non prouvée; occurrence only"
+  "proof": "Vega Mobile nmf_writer.rs rabc_lte; NFF 2.59 witness"
 }

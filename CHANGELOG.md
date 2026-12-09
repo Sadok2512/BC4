@@ -1,3 +1,15 @@
+## 0.139.0 (minor) — BC1 2026-12-09 — Profil Vega Mobile NMF 2.59
+
+- Le décodeur reconnaît explicitement le profil fermé `#FF 2.59` produit par
+  Vega Mobile ; les familles prouvées ne sont plus rejetées comme extensions
+  de format 2.50, tandis qu'une version future reste non prouvée.
+- Ajout des schémas NR prouvés pour BSR, PHRATEU, PMI, PDCPRATED,
+  PDCPRATEU, RLCRATE et RACHI, avec leurs blocs par bearer/distributions.
+- Les layouts réels PSM, NLIST, RACHSM, RABA/RABC/RABD, HOS et TAD sont lus
+  sans décalage. Les groupes NLIST à largeur portée par ligne et les
+  distributions PMI vides sont conservés sans déplacer les champs suivants.
+- Décodeur `1.13.0`; aucune valeur absente n'est inventée.
+
 ## 0.138.7 (patch) — BC1 2026-12-09 — Projection des métriques VEG prouvées
 
 - Les groupes cellulaires décodés de `MIMOMEAS`, `SCELL` et `SCELLMOD`

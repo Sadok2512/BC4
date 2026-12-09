@@ -1,0 +1,19 @@
+{
+  "event": "PHRATEU",
+  "systems": [9],
+  "system_col": 4,
+  "min_format": "2.50",
+  "schema_version": "2.59.0-VEGA",
+  "unknown_tail": "keep",
+  "cell_scoped": true,
+  "context_count": 0,
+  "header": [
+    {"col": 5, "code": "phrateu.hdr_n", "label": "#Header params", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.11/0.16.25 PHRATEU NR", "agg": "last", "metric": false, "category": "throughput_layers"},
+    {"col": 6, "code": "phrateu.scope", "label": "Scope", "type": "int", "unit": "enum", "proof": "Vega Mobile nmf_writer.rs 0.16.25 PHRATEU NR", "agg": "last", "metric": false, "category": "throughput_layers"},
+    {"col": 7, "code": "phrateu.cell_type", "label": "Cell type (NR)", "type": "int", "unit": "enum", "proof": "NFF 2.59 layout; Vega Mobile nmf_writer.rs 0.16.11", "agg": "dominant", "dimension": true, "category": "throughput_layers"},
+    {"col": 8, "code": "phrateu.pusch_throughput", "label": "PUSCH throughput", "type": "int", "unit": "bit/s", "range": [0, null], "proof": "NFF 2.59 PHRATEU NR throughput slot; empty in writer 0.16.70 file 7ab7c53b", "agg": "mean", "category": "throughput_layers"},
+    {"col": 9, "code": "phrateu.pusch_sch_bitrate", "label": "PUSCH scheduled bitrate", "type": "int", "unit": "bit/s", "range": [0, null], "proof": "Vega 0.16.70 file 7ab7c53b: equals MACRATEU NR scheduled bitrate for each second", "agg": "mean", "category": "throughput_layers"},
+    {"col": 10, "code": "phrateu.reserved", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 PHRATEU NR trailing field; Vega Mobile emits empty", "agg": "last", "metric": false, "category": "throughput_layers"}
+  ],
+  "groups": []
+}

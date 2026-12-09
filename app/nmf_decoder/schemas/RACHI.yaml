@@ -189,7 +189,15 @@
       "metric": false,
       "col": 18,
       "category": "signalling_states"
-    }
+    },
+    {"code": "rachi.reserved_15", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 LTE slot; Vega Mobile emits empty", "agg": "last", "metric": false, "col": 19, "category": "signalling_states"},
+    {"code": "rachi.response_window_size", "label": "Response window size", "type": "int", "unit": "subframe", "proof": "RRC LTE SIB2 ra-ResponseWindowSize; Vega Mobile nmf_writer.rs 0.9.98", "agg": "last", "col": 20, "category": "signalling_states"},
+    {"code": "rachi.ta", "label": "Timing advance", "type": "int", "unit": "TA units", "range": [0, 1282], "proof": "Vega Mobile B062 v50 TA; nmf_writer.rs 0.16.2", "agg": "last", "col": 21, "category": "signalling_states"},
+    {"code": "rachi.cr_msg4_decoding", "label": "MSG4 decoding failures", "type": "int", "unit": "n", "proof": "Vega Mobile RACH contention result; nmf_writer.rs 0.16.34", "agg": "last", "col": 22, "category": "signalling_states"},
+    {"code": "rachi.cell_type", "label": "Cell type", "type": "int", "unit": "enum", "proof": "Vega Mobile B062 serving cell id; nmf_writer.rs 0.16.2", "agg": "dominant", "dimension": true, "col": 23, "category": "signalling_states"},
+    {"code": "rachi.reserved_20", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 trailing slot; Vega Mobile emits empty", "agg": "last", "metric": false, "col": 24, "category": "signalling_states"},
+    {"code": "rachi.reserved_21", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 trailing slot; Vega Mobile emits empty", "agg": "last", "metric": false, "col": 25, "category": "signalling_states"},
+    {"code": "rachi.reserved_22", "label": "Reserved", "type": "int", "unit": null, "proof": "NFF 2.59 trailing slot; Vega Mobile emits empty", "agg": "last", "metric": false, "col": 26, "category": "signalling_states"}
   ],
   "marker": true,
   "context_count": 0,

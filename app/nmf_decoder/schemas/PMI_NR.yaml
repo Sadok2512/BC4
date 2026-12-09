@@ -1,0 +1,21 @@
+{
+  "event": "PMI",
+  "systems": [9],
+  "system_col": 4,
+  "min_format": "2.50",
+  "schema_version": "2.59.0-VEGA",
+  "unknown_tail": "keep",
+  "cell_scoped": true,
+  "context_count": 0,
+  "header": [
+    {"col": 5, "code": "pmi.hdr_n", "label": "#Header params", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.47 PMI NR", "agg": "last", "metric": false, "category": "mimo"},
+    {"col": 6, "code": "pmi.scope", "label": "Scope", "type": "int", "unit": "enum", "proof": "Vega Mobile nmf_writer.rs 0.16.47 PMI NR", "agg": "last", "metric": false, "category": "mimo"},
+    {"col": 7, "code": "pmi.cell_type", "label": "Cell type (NR)", "type": "int", "unit": "enum", "proof": "Vega Mobile RRC NR cell type; nmf_writer.rs 0.16.55", "agg": "dominant", "dimension": true, "category": "mimo"}
+  ],
+  "groups": [
+    {"name": "i11", "start": 8, "allow_empty": true, "count_code": "pmi.i11_n", "params_code": "pmi.i11_width", "proof": "Vega Mobile PMI NR distribution", "fields": [{"code": "pmi.i11_count", "label": "i11 count", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "sum", "category": "mimo"}, {"code": "pmi.i11", "label": "i11", "type": "int", "unit": "index", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "dominant", "category": "mimo"}]},
+    {"name": "i12", "start": "previous_end", "allow_empty": true, "count_code": "pmi.i12_n", "params_code": "pmi.i12_width", "proof": "Vega Mobile PMI NR distribution", "fields": [{"code": "pmi.i12_count", "label": "i12 count", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "sum", "category": "mimo"}, {"code": "pmi.i12", "label": "i12", "type": "int", "unit": "index", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "dominant", "category": "mimo"}]},
+    {"name": "i13", "start": "previous_end", "allow_empty": true, "count_code": "pmi.i13_n", "params_code": "pmi.i13_width", "proof": "Vega Mobile PMI NR distribution", "fields": [{"code": "pmi.i13_count", "label": "i13 count", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "sum", "category": "mimo"}, {"code": "pmi.i13", "label": "i13", "type": "int", "unit": "index", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "dominant", "category": "mimo"}]},
+    {"name": "i2", "start": "previous_end", "allow_empty": true, "count_code": "pmi.i2_n", "params_code": "pmi.i2_width", "proof": "Vega Mobile PMI NR distribution", "fields": [{"code": "pmi.i2_count", "label": "i2 count", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "sum", "category": "mimo"}, {"code": "pmi.i2", "label": "i2", "type": "int", "unit": "index", "proof": "Vega Mobile nmf_writer.rs 0.16.47", "agg": "dominant", "category": "mimo"}]}
+  ]
+}

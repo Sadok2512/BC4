@@ -1,0 +1,32 @@
+{
+  "event": "RACHI", "systems": [9], "system_col": 4, "context_count": 0,
+  "min_format": "2.50", "schema_version": "2.59.0-VEGA", "unknown_tail": "keep",
+  "kind": "event", "marker": true,
+  "header": [
+    {"col": 5, "code": "rachi.cell_type", "label": "Cell type (NR)", "type": "int", "unit": "enum", "proof": "Vega Mobile RRC NR cell type", "agg": "dominant", "dimension": true, "category": "signalling_states"},
+    {"col": 6, "code": "rachi.rach_type", "label": "RACH type", "type": "int", "unit": "enum", "proof": "NFF 2.59 RACHI NR; empty when unavailable", "agg": "last", "category": "signalling_states"},
+    {"col": 7, "code": "rachi.rach_reason", "label": "RACH reason", "type": "int", "unit": "enum", "proof": "NFF 2.59 RACHI NR; empty when unavailable", "agg": "last", "category": "signalling_states"},
+    {"col": 8, "code": "rachi.rach_result", "label": "RACH result", "type": "int", "unit": "enum", "proof": "Vega Mobile rach_nr::bilan: 1 when procedure closes on MSG4", "agg": "last", "category": "signalling_states"},
+    {"col": 9, "code": "rachi.rach_config", "label": "PRACH configuration index", "type": "int", "unit": "index", "proof": "RRC NR prach-ConfigurationIndex; nmf_writer.rs 0.16.25", "agg": "last", "category": "signalling_states"},
+    {"col": 10, "code": "rachi.rach_preamble_format", "label": "RACH preamble format", "type": "int", "unit": "enum", "proof": "3GPP TS 38.211 table 6.3.3.2; Vega Mobile rach_nr", "agg": "last", "category": "signalling_states"},
+    {"col": 11, "code": "rachi.root_sequence", "label": "Root sequence", "type": "int", "unit": "index", "proof": "RRC NR rach-ConfigCommon; nmf_writer.rs 0.16.25", "agg": "last", "category": "signalling_states"},
+    {"col": 12, "code": "rachi.preambletransmax", "label": "Preamble trans max", "type": "int", "unit": "n", "proof": "RRC NR preambleTransMax; nmf_writer.rs 0.16.25", "agg": "last", "category": "signalling_states"},
+    {"col": 13, "code": "rachi.preambles", "label": "Preambles", "type": "int", "unit": "n", "proof": "Vega Mobile RACH attempt chain", "agg": "last", "category": "signalling_states"},
+    {"col": 14, "code": "rachi.preamble_backoffs", "label": "Preamble backoffs", "type": "int", "unit": "n", "proof": "Vega Mobile B88A backoff count", "agg": "last", "category": "signalling_states"},
+    {"col": 15, "code": "rachi.preamble_successes", "label": "Preamble successes", "type": "int", "unit": "n", "proof": "Vega Mobile MSG2 RAPID == RAID count", "agg": "last", "category": "signalling_states"},
+    {"col": 16, "code": "rachi.cr_failures", "label": "Contention resolution failures", "type": "int", "unit": "n", "proof": "Vega Mobile MSG2 without MSG4 count", "agg": "last", "category": "signalling_states"},
+    {"col": 17, "code": "rachi.cr_msg4_decoding", "label": "MSG4 decoding failures", "type": "int", "unit": "n", "proof": "Vega Mobile rach_nr::bilan", "agg": "last", "category": "signalling_states"},
+    {"col": 18, "code": "rachi.pathloss", "label": "Path loss", "type": "float", "unit": "dB", "range": [0, 170], "proof": "Vega Mobile B88A pathloss of last attempt", "agg": "mean", "category": "ul_power"},
+    {"col": 19, "code": "rachi.init_tx_power", "label": "First preamble TX power", "type": "float", "unit": "dBm", "proof": "preambleReceivedTargetPower + first-attempt path loss", "agg": "mean", "category": "ul_power"},
+    {"col": 20, "code": "rachi.powerrampingstep", "label": "Power ramping step", "type": "float", "unit": "dB", "proof": "RRC NR powerRampingStep; nmf_writer.rs 0.16.25", "agg": "last", "category": "ul_power"},
+    {"col": 21, "code": "rachi.pusch_tx_power", "label": "MSG3 PUSCH TX power", "type": "float", "unit": "dBm", "proof": "NFF 2.59 RACHI NR slot; empty when unavailable", "agg": "mean", "category": "ul_power"},
+    {"col": 22, "code": "rachi.rapid", "label": "RAPID", "type": "int", "unit": "index", "proof": "Vega Mobile B88A rapid when MSG2 present", "agg": "last", "category": "signalling_states"},
+    {"col": 23, "code": "rachi.ssb_id", "label": "SSB ID", "type": "int", "unit": "index", "proof": "NFF 2.59 RACHI NR", "agg": "last", "category": "signalling_states"},
+    {"col": 24, "code": "rachi.access_delay", "label": "Access delay", "type": "float", "unit": "ms", "proof": "NFF 2.59 RACHI NR", "agg": "mean", "category": "signalling_states"},
+    {"col": 25, "code": "rachi.ra_rnti", "label": "RA-RNTI", "type": "int", "unit": "id", "proof": "Vega Mobile B88A ra_rnti", "agg": "last", "category": "signalling_states"},
+    {"col": 26, "code": "rachi.ra_responsewindow", "label": "RA response window", "type": "int", "unit": "slot", "proof": "RRC NR ra-ResponseWindow", "agg": "last", "category": "signalling_states"},
+    {"col": 27, "code": "rachi.n_ta", "label": "N_TA", "type": "int", "unit": "TA units", "proof": "NFF 2.59 RACHI NR; Vega Mobile leaves unavailable value empty", "agg": "last", "category": "signalling_states"},
+    {"col": 28, "code": "rachi.ul_type", "label": "UL type", "type": "int", "unit": "enum", "proof": "NFF 2.59 RACHI NR; Vega Mobile leaves unavailable value empty", "agg": "last", "category": "signalling_states"}
+  ],
+  "groups": []
+}

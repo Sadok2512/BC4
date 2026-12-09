@@ -20,6 +20,19 @@ NUMBER=re.compile(r'^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$')
 TIME=re.compile(r'^\d{2}:\d{2}:\d{2}(?:\.\d+)?$')
 IDENTITIES={'#EI','#SI','#DN','#SP'}
 
+# Vega Mobile writes a closed NMF 2.59 profile.  The family list is taken
+# from rust/qbt-core/src/nmf_writer.rs in the Vega Mobile source tree and is
+# intentionally explicit: a new family must not silently inherit this proof.
+VEGA_MOBILE_FORMAT_PROFILES={
+    '2.59': frozenset({
+        'BSR','CELLMEAS','CHI','CI','CQI','CREL','DCI','HOA','HOI','HOS',
+        'MACI','MACRATE','MACRATEU','MEI','MIMOMEAS','NLIST','PCHI',
+        'PDCPRATED','PDCPRATEU','PHRATE','PHRATEU','PLAID','PLAISUM','PLAIU',
+        'PMI','PSM','RABA','RABC','RABD','RACHI','RACHSM','RLCRATE',
+        'RLCRATEU','RRCSM','SCELL','SCELLMOD','SEI','TAD','TXPC',
+    }),
+}
+
 def effective_col(schema, field, context_count=None):
     """Resolve an event field against its actual context prefix."""
     col = field.get('col') if isinstance(field, dict) else field
@@ -137,7 +150,10 @@ def decode(line,system=None,format_version='unknown',*,capture_id='',seq=0,line_
     if not layout_valid:system_col=None;r.partial('context_layout_unsupported')
     try:r.system=numeric(tokens[system_col-1],'int') if system_col and len(tokens)>=system_col else None
     except (ValueError,InvalidOperation):r.system=None
-    if r.system is None:r.partial('system_missing')
+    # Some NMF events (PSM, RACHSM, HOS, NLIST) have no measured-system
+    # column by contract.  Missing is only an error when the selected schema
+    # actually declares such a column.
+    if r.system is None and system_col is not None:r.partial('system_missing')
     # 1.7.0 — après avoir résolu system, basculer sur une variante _NR
     # (ex: TXPC_NR.yaml, CELLMEAS_NR.yaml) si elle existe pour ce system.
     if schema and r.system is not None:
@@ -187,7 +203,8 @@ def decode(line,system=None,format_version='unknown',*,capture_id='',seq=0,line_
         ver=tuple(int(p) for p in format_version.split('.'))
         minimum=tuple(int(p) for p in (schema.get('min_format','2.19') if schema else '2.19').split('.'))
         if ver<minimum:active=False;r.partial('format_unsupported')
-        elif ver>minimum:r.partial('format_extensions_unproven')
+        elif ver>minimum and code not in VEGA_MOBILE_FORMAT_PROFILES.get(format_version,frozenset()):
+            r.partial('format_extensions_unproven')
     except ValueError:active=False;r.partial('format_unknown')
     def read(f,idx,dest):
         name=column(f['code'])
@@ -227,6 +244,28 @@ def decode(line,system=None,format_version='unknown',*,capture_id='',seq=0,line_
             read(f,effective_col(schema,f,count)-1,r.values)
         previous_end=None
         for g in schema.get('groups', []):
+            if g.get('layout')=='sized':
+                # NLIST 2.59: one total count followed by records that each
+                # carry their own width.  A fixed-width group would shift as
+                # soon as a future writer adds an optional neighbour field.
+                try:
+                    ci=g['count_col']-1;pos=g['start']-1
+                    count=numeric(tokens[ci],'int')
+                    if count is None or count<0:raise ValueError()
+                    known.add(ci);r.field_codes[ci]=g['count_code'];r.values[column(g['count_code'])]=count
+                    for k in range(count):
+                        if pos>=len(tokens):raise ValueError()
+                        width=numeric(tokens[pos],'int')
+                        if width is None or width<0:raise ValueError()
+                        known.add(pos);r.field_codes[pos]=g['params_code'];pos+=1
+                        values={}
+                        for j,f in enumerate(g['fields'][:width]):read(f,pos+j,values)
+                        if width<len(g['fields']):r.partial('group_width:'+g['name'])
+                        r.groups.append(dict(group_name=g['name'],set_index=k,values=values))
+                        pos+=width
+                    previous_end=pos
+                except (ValueError,IndexError,InvalidOperation):r.partial('group_layout:'+g['name'])
+                continue
             if g.get('layout')=='variable':
                 try:
                     count=numeric(tokens[g['count_col']-1],'int');pos=g['start']-1
@@ -277,6 +316,8 @@ def decode(line,system=None,format_version='unknown',*,capture_id='',seq=0,line_
                     else:idx=start-1
                     if idx is None or idx<0 or idx+1>=len(tokens):raise ValueError()
                     count=numeric(tokens[idx],'int');width=numeric(tokens[idx+1],'int')
+                    if g.get('allow_empty') and count is None and width is None:
+                        count=0;width=0
                     if count is None or width is None or count<0 or width<0 or (count>0 and width==0):raise ValueError()
                     for offset,key in [(0,'count_code'),(1,'params_code')]:
                         known.add(idx+offset);r.field_codes[idx+offset]=g[key];r.values[column(g[key])]=count if offset==0 else width

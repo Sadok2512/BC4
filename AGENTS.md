@@ -2,6 +2,10 @@
 
 - Every backend delivery must bump the SemVer in `pyproject.toml` and add a
   matching top-of-file entry in `CHANGELOG.md` before build and deployment.
+- Vega Mobile `#FF 2.59` layouts must be mapped from its writer source and a
+  real emitted line. Never promote a positional field by similarity alone;
+  an unavailable writer value remains null and a future FF version remains
+  `format_extensions_unproven` until separately proved.
 - Owner decision 2026-12-02: the SIM and measurement owner requires the
   Signaling inspector to return every decoded RRC/NAS field value unchanged,
   including subscriber, equipment, temporary and radio identities. Details

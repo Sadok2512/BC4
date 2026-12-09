@@ -1,0 +1,21 @@
+{
+  "event": "PDCPRATEU", "systems": [9], "system_col": 4, "context_count": 0,
+  "min_format": "2.50", "schema_version": "2.59.0-VEGA", "unknown_tail": "keep",
+  "header": [
+    {"col": 5, "code": "pdcp.hdr_n", "label": "#Header params", "type": "int", "unit": "n", "proof": "Vega Mobile nr_l2_rates::params", "agg": "last", "metric": false, "category": "terminal_cell"},
+    {"col": 6, "code": "pdcp.ul_bitrate", "label": "PDCP UL throughput", "type": "int", "unit": "bit/s", "range": [0, null], "proof": "Vega Mobile B860 delta bytes / dt", "agg": "mean", "category": "throughput_layers"},
+    {"col": 7, "code": "pdcp.ul_block_rate", "label": "PDCP UL block rate", "type": "int", "unit": "blocks/s", "range": [0, null], "proof": "Vega Mobile B860 delta PDU / dt", "agg": "mean", "category": "link_quality"}
+  ],
+  "groups": [{
+    "name": "radio_bearers", "start": {"header_col": 5},
+    "count_code": "pdcprateu.n_radio_bearers", "params_code": "pdcprateu.params_radio_bearers",
+    "proof": "Vega Mobile nr_l2_rates::params PDCP width 5",
+    "fields": [
+      {"code": "pdcp.ul_rb_id", "label": "PDCP UL RB ID", "type": "int", "unit": "index", "range": [0, 255], "proof": "B860 rb-id", "agg": "last", "category": "terminal_cell"},
+      {"code": "pdcp.ul_rb_mode", "label": "PDCP UL RB mode", "type": "int", "unit": "enum", "proof": "NFF 2.59 slot; Vega Mobile leaves unavailable value empty", "agg": "dominant", "category": "terminal_cell"},
+      {"code": "pdcp.ul_rb_type", "label": "PDCP UL RB type", "type": "int", "unit": "enum", "proof": "NFF 2.59 slot; Vega Mobile leaves unavailable value empty", "agg": "dominant", "category": "terminal_cell"},
+      {"code": "pdcp.ul_bitrate_rb", "label": "PDCP UL throughput per RB", "type": "int", "unit": "bit/s", "range": [0, null], "proof": "B860 delta bytes / dt", "agg": "mean", "category": "throughput_layers"},
+      {"code": "pdcp.ul_blocks_rb", "label": "PDCP UL blocks per RB", "type": "int", "unit": "blocks/s", "range": [0, null], "proof": "B860 delta PDU / dt", "agg": "mean", "category": "link_quality"}
+    ]
+  }]
+}

@@ -1,2 +1,2 @@
 """Non-RRC Nemo decoding. Version independent of the HTTP API."""
-DECODER_VERSION = '1.12.1'
+DECODER_VERSION = '1.13.0'

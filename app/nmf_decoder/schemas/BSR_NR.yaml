@@ -1,0 +1,19 @@
+{
+  "event": "BSR",
+  "systems": [9],
+  "system_col": 4,
+  "min_format": "2.50",
+  "schema_version": "2.59.0-VEGA",
+  "unknown_tail": "keep",
+  "cell_scoped": true,
+  "context_count": 0,
+  "header": [
+    {"col": 5, "code": "bsr.hdr_n", "label": "#Header params", "type": "int", "unit": "n", "proof": "Vega Mobile nmf_writer.rs 0.16.51 BSR NR; NFF 2.59 witness", "agg": "last", "metric": false, "category": "uplink_scheduling"},
+    {"col": 6, "code": "bsr.scope", "label": "Scope", "type": "int", "unit": "enum", "proof": "Vega Mobile nmf_writer.rs 0.16.51 BSR NR", "agg": "last", "metric": false, "category": "uplink_scheduling"},
+    {"col": 7, "code": "bsr.cell_type", "label": "Cell type (NR)", "type": "int", "unit": "enum", "proof": "Vega Mobile nmf_writer.rs 0.16.51 BSR NR", "agg": "dominant", "dimension": true, "category": "uplink_scheduling"},
+    {"col": 8, "code": "bsr.bsr", "label": "Buffer status", "type": "int", "unit": "index", "range": [0, null], "proof": "Vega Mobile bsr_nr_b873::agrege; nmf_writer.rs 0.16.51", "agg": "mean", "category": "uplink_scheduling"},
+    {"col": 9, "code": "bsr.bsr_min", "label": "Buffer status min", "type": "int", "unit": "index", "range": [0, null], "proof": "Vega Mobile bsr_nr_b873::agrege; nmf_writer.rs 0.16.51", "agg": "min", "category": "uplink_scheduling"},
+    {"col": 10, "code": "bsr.bsr_max", "label": "Buffer status max", "type": "int", "unit": "index", "range": [0, null], "proof": "Vega Mobile bsr_nr_b873::agrege; nmf_writer.rs 0.16.51", "agg": "max", "category": "uplink_scheduling"}
+  ],
+  "groups": []
+}

@@ -21,6 +21,18 @@
         1282
       ],
       "category": "radio_serving"
+    },
+    {
+      "col": 6,
+      "code": "tad.cell_type",
+      "label": "Cell type",
+      "type": "int",
+      "unit": "enum",
+      "proof": "NFF 2.50 TAD LTE #2; Vega Mobile leaves unavailable carrier empty",
+      "agg": "dominant",
+      "metric": false,
+      "dimension": true,
+      "category": "radio_serving"
     }
   ],
   "groups": [],

@@ -1,26 +1,30 @@
 {
-  "event": "RACHSM",
-  "spec_version": "2.50",
-  "schema_version": "1.6.0",
-  "systems": [
-    7
-  ],
-  "system_col": null,
-  "cell_scoped": false,
-  "min_format": "2.50",
-  "unknown_tail": "keep",
+  "event": "RACHSM", "spec_version": "2.59", "schema_version": "2.59.0-VEGA",
+  "systems": "any_numeric", "system_col": null, "context_count": 0,
+  "cell_scoped": false, "min_format": "2.50", "unknown_tail": "keep",
   "header": [
-    {
-      "col": 4,
-      "code": "rachsm.rach_message_type",
-      "label": "RACH message type",
-      "section": "Parameters",
-      "type": "int",
-      "unit": null,
-      "proof": "NFF 2.50 RACHSM Parameters #1",
-      "agg": "last",
-      "metric": true,
-      "category": "Signalling"
-    }
-  ]
+    {"col": 4, "code": "rachsm.rach_message_type", "label": "RACH message type", "type": "int", "unit": "enum", "proof": "NFF 2.59 witness; Vega Mobile NR types 91..94", "agg": "last", "category": "signalling_states"},
+    {"col": 5, "code": "rachsm.hdr_n", "label": "#Parameters", "type": "int", "unit": "n", "proof": "NFF 2.59 RACHSM message-specific width", "agg": "last", "metric": false, "category": "signalling_states"},
+    {"col": 6, "code": "rachsm.numerology", "label": "Numerology", "type": "int", "unit": "mu", "proof": "Vega Mobile RRC NR initial UL BWP; nmf_writer.rs 0.16.11", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 7, "code": "rachsm.slot", "label": "MSG1 slot", "type": "int", "unit": "slot", "proof": "Vega Mobile B88A msg1_sfn/msg1_slot; nmf_writer.rs 0.16.11", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 8, "code": "rachsm.rach_type", "label": "RACH type", "type": "int", "unit": "enum", "proof": "NFF 2.59 RACHSM MSG1; Vega Mobile emits empty when unavailable", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 9, "code": "rachsm.tx_power", "label": "MSG1 TX power", "type": "float", "unit": "dBm", "proof": "Vega Mobile target + path loss for attempt 1; nmf_writer.rs 0.16.50", "agg": "mean", "category": "ul_power", "when": {"col": 4, "eq": 91}},
+    {"col": 10, "code": "rachsm.pl", "label": "Path loss", "type": "float", "unit": "dB", "proof": "Vega Mobile B88A pathloss_db; nmf_writer.rs 0.16.50", "agg": "mean", "category": "ul_power", "when": {"col": 4, "eq": 91}},
+    {"col": 11, "code": "rachsm.rapid", "label": "RAPID", "type": "int", "unit": "index", "proof": "Vega Mobile B88A rapid when MSG2 present", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 12, "code": "rachsm.ssb_id", "label": "SSB ID", "type": "int", "unit": "index", "proof": "NFF 2.59 MSG1 field; Vega Mobile emits empty when unavailable", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 13, "code": "rachsm.rach_msg1_scs", "label": "MSG1 subcarrier spacing", "type": "int", "unit": "enum", "proof": "Vega Mobile RRC NR msg1-SubcarrierSpacing; nmf_writer.rs 0.16.50", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 91}},
+    {"col": 6, "code": "rachsm.numerology", "label": "MSG2 numerology", "type": "int", "unit": "mu", "proof": "Vega Mobile nmf_writer.rs RACHSM type 92", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 92}},
+    {"col": 7, "code": "rachsm.n_ta", "label": "N_TA", "type": "int", "unit": "TA units", "proof": "NFF 2.59 RACHSM MSG2 layout; Vega Mobile leaves unavailable value empty", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 92}},
+    {"col": 8, "code": "rachsm.ra_rnti", "label": "RA-RNTI", "type": "int", "unit": "id", "proof": "Vega Mobile B88A ra_rnti; nmf_writer.rs 0.16.11", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 92}},
+    {"col": 9, "code": "rachsm.rach_grant_bytes", "label": "RACH grant bytes", "type": "int", "unit": "byte", "proof": "NFF 2.59 RACHSM MSG2 layout; Vega Mobile leaves unavailable value empty", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 92}},
+    {"col": 10, "code": "rachsm.tc_rnti", "label": "TC-RNTI", "type": "int", "unit": "id", "proof": "Vega Mobile B88A tc_rnti; nmf_writer.rs 0.16.11", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 92}},
+    {"col": 6, "code": "rachsm.numerology", "label": "MSG3 numerology", "type": "int", "unit": "mu", "proof": "Vega Mobile nmf_writer.rs RACHSM type 93", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 93}},
+    {"col": 7, "code": "rachsm.slot", "label": "MSG3 slot", "type": "int", "unit": "slot", "proof": "NFF 2.59 RACHSM MSG3 layout", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 93}},
+    {"col": 8, "code": "rachsm.pl", "label": "MSG3 path loss", "type": "float", "unit": "dB", "proof": "NFF 2.59 RACHSM MSG3 layout", "agg": "mean", "category": "ul_power", "when": {"col": 4, "eq": 93}},
+    {"col": 9, "code": "rachsm.msg3_tx_power", "label": "MSG3 TX power", "type": "float", "unit": "dBm", "proof": "NFF 2.59 RACHSM MSG3 layout; value emitted by Vega 0.16.70", "agg": "mean", "category": "ul_power", "when": {"col": 4, "eq": 93}},
+    {"col": 6, "code": "rachsm.numerology", "label": "MSG4 numerology", "type": "int", "unit": "mu", "proof": "Vega Mobile nmf_writer.rs RACHSM type 94", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 94}},
+    {"col": 7, "code": "rachsm.slot", "label": "MSG4 slot", "type": "int", "unit": "slot", "proof": "NFF 2.59 RACHSM MSG4 layout", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 94}},
+    {"col": 8, "code": "rachsm.contention_result", "label": "Contention result", "type": "int", "unit": "enum", "proof": "Vega Mobile emits 1 only when MSG4 is present; nmf_writer.rs 0.16.50", "agg": "last", "category": "signalling_states", "when": {"col": 4, "eq": 94}}
+  ],
+  "groups": []
 }

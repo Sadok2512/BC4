@@ -3,12 +3,11 @@
   "systems": "any_numeric",
   "system_col": null,
   "min_format": "2.19",
-  "schema_version": "1.2.0",
+  "schema_version": "2.59.0-VEGA",
   "unknown_tail": "keep",
   "kind": "event",
+  "context_count": 1,
   "header": [],
   "groups": [],
-  "proof": "NFF 2.19 p263 context only",
-  "attributes_reason": "Position non prouvée; occurrence only",
-  "context_count": 1
+  "proof": "Vega Mobile nmf_writer.rs hos_lte; NFF 2.59 witness context only"
 }

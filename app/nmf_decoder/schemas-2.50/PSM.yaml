@@ -1,26 +1,9 @@
 {
-  "event": "PSM",
-  "spec_version": "2.50",
-  "schema_version": "1.6.0",
-  "systems": [
-    7
-  ],
-  "system_col": null,
-  "cell_scoped": false,
-  "min_format": "2.50",
-  "unknown_tail": "keep",
+  "event": "PSM", "spec_version": "2.59", "schema_version": "2.59.0-VEGA",
+  "systems": "any_numeric", "system_col": null, "context_count": 0,
+  "cell_scoped": false, "min_format": "2.50", "unknown_tail": "keep",
   "header": [
-    {
-      "col": 4,
-      "code": "psm.psm",
-      "label": "PSM",
-      "section": "Parameters",
-      "type": "int",
-      "unit": null,
-      "proof": "NFF 2.50 PSM Parameters #1",
-      "agg": "last",
-      "metric": true,
-      "category": "Events ⚑"
-    }
-  ]
+    {"col": 4, "code": "psm.psm", "label": "Power saving state", "type": "int", "unit": "enum", "enum": {"30": "cDRX", "40": "active"}, "proof": "Vega Mobile B198 state transition; nmf_writer.rs 0.16.70", "agg": "last", "category": "signalling_states"}
+  ],
+  "groups": []
 }
