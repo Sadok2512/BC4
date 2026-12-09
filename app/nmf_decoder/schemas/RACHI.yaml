@@ -182,7 +182,7 @@
     {
       "code": "rachi.access_delay",
       "label": "Access delay",
-      "type": "float",
+      "type": "int",
       "unit": "ms",
       "proof": "NFF 2.19 RACHI Parameters for LTE #14",
       "agg": "last",
