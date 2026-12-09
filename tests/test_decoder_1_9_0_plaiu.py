@@ -5,7 +5,7 @@ from app.nmf_decoder.schema import schemas
 
 
 def test_decoder_version_and_complete_lte_plaiu_schema():
-    assert DECODER_VERSION == "1.9.0"
+    assert DECODER_VERSION == "1.13.0"
     schema = schemas()["PLAIU"]
     assert schema["spec_version"] == "2.50"
     assert schema["schema_version"] == "1.9.0"
