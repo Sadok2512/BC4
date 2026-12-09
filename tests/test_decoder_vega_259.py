@@ -102,4 +102,5 @@ def test_vega_259_rachi_nr_uses_all_24_documented_slots():
     assert row.values["rachi_cell_type"] == 199
     assert row.values["rachi_rach_config"] == 9
     assert row.values["rachi_pathloss"] == 123.0
+    assert row.values["rachi_access_delay"] == 8.5
     assert row.values["rachi_ra_rnti"] == 99
