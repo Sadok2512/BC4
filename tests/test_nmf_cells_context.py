@@ -133,6 +133,34 @@ def test_cell_index_is_injective_for_system_raw_type_and_repeated_neighbour():
                 _cell_index_for(1000,9,0),_cell_index_for(1000,9,1)})==4
 
 
+def test_group_scoped_mimomeas_and_scell_are_projected_per_decoded_cell():
+    light=Light()
+    mimo=decode(
+        'MIMOMEAS,00:00:00.000,,7,0,2,9,70003,1300,477,0,0,-77.2,-11.0,-108.2,,'
+        '70003,1300,477,1,0,-73.9,-9.7,-103.6,',
+        capture_id='TEST-capture',seq=1,format_version='2.59',
+    )
+    mimo.t_rel_s=0
+    scell=decode(
+        'SCELL,00:00:00.100,,9,5,1,16,7,27672,,199,90078,650400,265,'
+        '647394,647394,,,20,,,,,,,,4,0,0,1,245,647394,245,650334,0,1,1,'
+        '245,647394,245,650334,1,0,1,245,647394,245,650334,1,1,1,245,'
+        '647394,245,650334',
+        capture_id='TEST-capture',seq=2,format_version='2.59',
+    )
+    scell.t_rel_s=.1
+    light.add(mimo);light.add(scell)
+    rows=list(cell_rows(light))
+    lte_pcell=_cell_index_for(0,7)
+    nr_pscell=_cell_index_for(199,9)
+    assert any(row['event_code']=='MIMOMEAS' and row['metric_code']=='mimo_rsrp_p'
+               and row['cell_index']==lte_pcell and row['value']==-108.2 for row in rows)
+    assert any(row['event_code']=='SCELL' and row['metric_code']=='scell_pci'
+               and row['cell_index']==nr_pscell and row['value']==265 for row in rows)
+    assert any(row['event_code']=='SCELL' and row['metric_code']=='scell_ssb_nr_arfcn'
+               and row['cell_index']==nr_pscell and row['value']==650400 for row in rows)
+
+
 def test_crel_variable_header_has_declared_system_and_preserves_long_cell_ids():
     r=record('CREL,00:00:00.000,,1,,7,3,49603,162119527,70007,7,3,49603,162119524,70007')
     assert r.system==7 and r.values['crel_old_cell_id']==162119527

@@ -86,6 +86,42 @@ def cell_rows(light):
                            reason='missing_neighbor_or_serving_value' if value is None else None)
         schema=schema_for(b['event_code'],b.get('system'))
         if not schema.get('cell_scoped') or b['second']<0:continue
+        # Some documented cell-scoped records carry the cell discriminator in
+        # each repeated group instead of the record header (MIMOMEAS,
+        # SCELL and SCELLMOD).  Project every group against its own decoded
+        # cell type.  This is content-preserving: no carrier role, radio
+        # identity or missing value is inferred here.
+        group_definitions={group['name']:group for group in schema.get('groups',[])}
+        projected_groups=False
+        groups_by_type=defaultdict(list)
+        for group in b.get('groupstats',{}).values():
+            definition=group_definitions.get(group['group_name'],{})
+            dimension_codes=[
+                column(field['code']) for field in definition.get('fields',[])
+                if field.get('dimension')
+            ]
+            if len(dimension_codes)!=1:continue
+            discriminator=group['stats'].get(dimension_codes[0])
+            cell_type=discriminator.value() if discriminator else None
+            allowed=(SERVING_CELL_TYPES_LTE if b.get('system')==7 else CELL_TYPES_NR)
+            if cell_type not in allowed:continue
+            groups_by_type[int(cell_type)].append((group,dimension_codes[0]))
+        for cell_type,groups in sorted(groups_by_type.items()):
+            for occurrence,(group,dimension_code) in enumerate(
+                sorted(groups,key=lambda item:item[0]['identity'])
+            ):
+                cell=_cell_index_for(cell_type,b.get('system'),occurrence)
+                if cell is None:continue
+                projected_groups=True
+                for code,stat in group['stats'].items():
+                    if code==dimension_code or stat.value() is None:continue
+                    f=fields().get(code,{})
+                    row=dict(second=b['second'],event_code=b['event_code'],metric_code=code,
+                             cell_index=cell,seq_first=b['seq'],seq_last=b['seq_last'],
+                             value=stat.value(),weight=stat.weight,reason=None)
+                    grouped[(b['second'],b['event_code'],code)].append((row,stat,f))
+        if projected_groups:
+            continue
         indices=([b['cell_type']] if b['event_code']=='TXPC' and b.get('cell_type') is not None else
                  [b['stats'][column(f['code'])].value() for f in schema.get('header',[])
                   if f['code'].endswith('.cell_type') and column(f['code']) in b['stats']])

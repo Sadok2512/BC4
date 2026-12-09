@@ -61,6 +61,18 @@ def test_released_phrate_selector_maps_to_native_decoder_column():
     assert _column_for_leaf({"metric_id": "phrate_pdsch_bitrate_0@0"}) == "pdsch_bitrate_cw0"
 
 
+def test_vega_release_selectors_map_only_to_proven_native_columns():
+    assert _column_for_leaf({"metric_id":"pdcprated_pdcp_dl_bitrate"}) == "pdcp_dl_bitrate"
+    assert _column_for_leaf({"metric_id":"pdcprateu_pdcp_ul_bitrate"}) == "pdcp_ul_bitrate"
+    assert _column_for_leaf({"metric_id":"mimomeas_rsrp_p@0","field_system":7}) == "mimo_rsrp_p"
+    assert _column_for_leaf({
+        "metric_id":"mimomeas_band_f6@199","field_system":9,
+        "source_column":"mimo_band",
+    }) == "cell_band"
+    assert _column_for_leaf({"metric_id":"scell_pci@199"}) == "scell_pci"
+    assert _column_for_leaf({"metric_id":"scellmod_arfcn@199"}) == "scellmod_added_arfcn"
+
+
 def test_light_decode_materializes_the_legacy_compatibility_projection():
     source = open(store.__file__, encoding='utf-8').read()
     assert 'write_light(db,pid,cap,light,persist=True)' in source

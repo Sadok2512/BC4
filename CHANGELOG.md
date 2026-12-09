@@ -1,3 +1,13 @@
+## 0.138.7 (patch) — BC1 2026-12-09 — Projection des métriques VEG prouvées
+
+- Les groupes cellulaires décodés de `MIMOMEAS`, `SCELL` et `SCELLMOD`
+  alimentent désormais `nmf_cell_second` avec leur `cell_type` documenté ;
+  aucune cellule ni valeur absente n'est inférée.
+- Le catalogue 2.68.6 relie les sélecteurs PDCP LTE, MIMO LTE/NR et cellules
+  NR aux noms de colonnes natifs du décodeur. Les extensions ambiguës restent
+  indisponibles au lieu d'être associées par ressemblance de libellé.
+- Décodeur `1.12.1`.
+
 ## 0.138.4 (patch) — BC1 2026-12-03 — Handover intra/inter selon la fréquence source
 
 - `reconf_tags` ne publie `HO_INTER_FREQ` que lorsque le

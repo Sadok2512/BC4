@@ -230,11 +230,57 @@ def _column_for_leaf(leaf: dict) -> str | None:
     décodeur, enregistrée dans le JSON catalog par build_catalog 2.51.1+).
     Fallback LEGACY sur la convention `_column_from_metric_id` si absente.
     """
-    sc = leaf.get("source_column")
-    if isinstance(sc, str) and sc:
-        return sc
     metric_id = leaf.get("metric_id") or ""
     core = metric_id.split("@", 1)[0]
+    # 0.138.7 — The approved 2.68.6 presentation catalogue predates the
+    # decoder's native field names for these families.  Bind only exact,
+    # schema-proven fields.  Ambiguous PDCP NR extensions deliberately remain
+    # unavailable instead of being assigned by label similarity.
+    proven_native = {
+        "pdcprated_pdcp_dl_bitrate": "pdcp_dl_bitrate",
+        "pdcprated_pdcp_dl_block": "pdcp_dl_block_rate",
+        "pdcprated_rbs": "pdcprated_n_radio_bearers",
+        "pdcprated_params_rb": "pdcprated_params_radio_bearers",
+        "pdcprateu_pdcp_ul_bitrate": "pdcp_ul_bitrate",
+        "pdcprateu_pdcp_ul_block": "pdcp_ul_block_rate",
+        "pdcprateu_rbs": "pdcprateu_n_radio_bearers",
+        "pdcprateu_params_rb": "pdcprateu_params_radio_bearers",
+        "mimomeas_ch": "mimo_ch",
+        "mimomeas_rssi_p": "mimo_rssi_p",
+        "mimomeas_rsrq_p": "mimo_rsrq_p",
+        "mimomeas_rsrp_p": "mimo_rsrp_p",
+        "mimomeas_timing_p": "mimo_timing_p",
+        "mimomeas_measurement_type": "cell_meas_type",
+        "mimomeas_band_f6": "cell_band",
+        "mimomeas_pci_f8": "cell_pci",
+        "mimomeas_bi": "cell_bi",
+        "mimomeas_rsrq_p_f11": "cell_rsrq_p",
+        "mimomeas_sinr_p": "cell_sinr_p",
+        "mimomeas_rssi_p_f13": "cell_rssi_p",
+        "scell_ssb_band": "scell_ssb_band",
+        "scell_ssb_nr_arfcn": "scell_ssb_nr_arfcn",
+        "scell_pci": "scell_pci",
+        "scell_dl_pointa": "scell_dl_pointa",
+        "scell_ul_pointa": "scell_ul_pointa",
+        "scell_ssb_periodicity": "scell_ssb_periodicity",
+        "scellmod_band": "scellmod_added_band",
+        "scellmod_arfcn": "scellmod_added_arfcn",
+        "scellmod_pci": "scellmod_added_pci",
+        "scellmod_band_f12": "scellmod_removed_band",
+        "scellmod_arfcn_f13": "scellmod_removed_arfcn",
+        "scellmod_pci_f14": "scellmod_removed_pci",
+    }
+    if core in proven_native:
+        return proven_native[core]
+    sc = leaf.get("source_column")
+    if isinstance(sc, str) and sc:
+        # Two NR MIMOMEAS bindings in 2.68.6 still point at the LTE names.
+        if leaf.get("field_system") == 9:
+            return {
+                "mimomeas_band_f6": "cell_band",
+                "mimomeas_pci_f8": "cell_pci",
+            }.get(core, sc)
+        return sc
     # The released catalogue retains historical public PHRATE selectors,
     # while the native NFF decoder uses explicit PDSCH field names.
     phrate_native = {

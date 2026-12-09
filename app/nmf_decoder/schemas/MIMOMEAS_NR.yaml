@@ -5,6 +5,7 @@
   "min_format": "2.50",
   "schema_version": "2.50.0-NR",
   "unknown_tail": "keep",
+  "cell_scoped": true,
   "header": [
     {
       "col": 5,
